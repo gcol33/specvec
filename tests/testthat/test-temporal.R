@@ -173,3 +173,22 @@ test_that("a frame fitted on more species than the data holds is reused as is", 
   expect_error(community_trajectory(part, frame_embedding = fr_none),
                "no species of `frame_embedding` .*zz1")
 })
+
+test_that("a numeric reference naming two different windows is refused", {
+  set.seed(1)
+  make <- function(times) specvec(data.frame(
+    plot = rep(paste0("p", 1:90), each = 3),
+    species = sample(paste0("s", 1:15), 270, replace = TRUE),
+    period = rep(times, each = 90)), "plot", "species", time = "period")
+  run <- function(x, ref) suppressMessages(
+    community_trajectory(x, reference = ref, dim = 4L, min_occurrence = 1L, k = 3L))$reference
+
+  x <- make(c(2, 3, 4))
+  expect_error(run(x, 2), "index 2 is window '3'.*label '2' is window 1")
+  expect_identical(run(x, "2"), "2")
+  expect_identical(run(x, "3"), "3")
+  expect_identical(run(x, 1), "2")     # only an index
+  expect_identical(run(x, 4), "4")     # only a label
+  expect_identical(run(make(1:3), 2), "2")            # index and label agree
+  expect_identical(run(make(c(0.5, 1.5, 2.5)), 2.5), "2.5")   # not truncated to index 2
+})

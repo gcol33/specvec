@@ -240,9 +240,11 @@ as.data.frame.specvec_trajectory <- function(x, ..., na.rm = FALSE) {
 #' @param x A `specvec_data` object built with a `time` column.
 #' @param by Window definition (see [species_trajectory()]).
 #' @param reference Reference window the novelty is measured against: `NULL`
-#'   (default) uses the first window, a window label or index picks one (a
-#'   number outside the index range is read as a label, e.g. `2000`), or a
-#'   `specvec_community`/matrix supplies an external baseline.
+#'   (default) uses the first window, a window label or index picks one, or a
+#'   `specvec_community`/matrix supplies an external baseline. A number is
+#'   accepted as either (`2000` is the window labelled 2000, `2` the second
+#'   window); one that is the index of one window and the label of another is an
+#'   error, and the label as a string (`"2"`) settles it.
 #' @param method,dim,min_occurrence,min_cooccurrence Frame embedding controls.
 #' @param weights `"cover"` (default when present) or `"presence"` pooling.
 #' @param normalize If `TRUE`, L2-normalize each community vector before scoring.
@@ -326,21 +328,29 @@ community_trajectory <- function(x, by = NULL, reference = NULL,
 
 ## Resolve the novelty reference into a plot x dim matrix and a label. NULL ->
 ## first window; a window label/index -> that window; a community/matrix ->
-## external baseline. A number is read as a window index when it is one, and as
-## a window label otherwise (numeric time such as a decade labels its windows).
+## external baseline. Numeric time labels its windows with numbers, so a number
+## can be an index, a label, or both; it is refused when the two readings pick
+## different windows.
 .resolve_reference <- function(reference, win, communities) {
   if (is.null(reference))
     return(list(matrix = communities[[1L]], label = win$labels[1L]))
   if (inherits(reference, "specvec_community") || is.matrix(reference))
     return(list(matrix = .community_matrix(reference, "reference"), label = "external"))
   if (is.numeric(reference) && length(reference) == 1L) {
-    i <- as.integer(reference)
-    if (!is.na(i) && i >= 1L && i <= length(communities))
-      return(list(matrix = communities[[i]], label = win$labels[i]))
-    if (!as.character(reference) %in% win$labels)
+    by_index <- match(reference, seq_along(communities))
+    by_label <- match(as.character(reference), win$labels)
+    if (!is.na(by_index) && !is.na(by_label) && by_index != by_label)
+      stop(sprintf(paste0("`reference` = %s is ambiguous: index %s is window '%s', and ",
+                          "label '%s' is window %d. Pass the label as a string: \"%s\" or \"%s\"."),
+                   format(reference), format(reference), win$labels[by_index],
+                   win$labels[by_label], by_label, win$labels[by_index],
+                   win$labels[by_label]), call. = FALSE)
+    i <- if (is.na(by_index)) by_label else by_index
+    if (is.na(i))
       stop(sprintf("`reference` %s is neither a window index (1-%d) nor a window label (%s).",
                    format(reference), length(communities),
                    paste(win$labels, collapse = ", ")), call. = FALSE)
+    return(list(matrix = communities[[i]], label = win$labels[i]))
   }
   if (length(reference) != 1L)
     stop("`reference` must be a single window label or index.", call. = FALSE)
