@@ -20,8 +20,7 @@ nearest_species <- function(x, species, n = 10L, metric = c("cosine", "euclidean
   if (!inherits(x, "specvec_embedding")) stop("`x` must be a specvec_embedding.", call. = FALSE)
   metric <- match.arg(metric)
   V <- x$V
-  i <- match(species, rownames(V))
-  if (is.na(i)) stop(sprintf("species '%s' not in embedding.", species), call. = FALSE)
+  i <- .species_row(V, species, "species")
   n <- min(as.integer(n), nrow(V) - 1L)
 
   if (metric == "cosine") {
@@ -55,8 +54,7 @@ species_similarity <- function(x, species, to = NULL, metric = c("cosine", "eucl
   if (!inherits(x, "specvec_embedding")) stop("`x` must be a specvec_embedding.", call. = FALSE)
   metric <- match.arg(metric)
   V <- x$V
-  i <- match(species, rownames(V))
-  if (is.na(i)) stop(sprintf("species '%s' not in embedding.", species), call. = FALSE)
+  i <- .species_row(V, species, "species")
 
   if (is.null(to)) {
     if (metric == "cosine") {
@@ -68,11 +66,19 @@ species_similarity <- function(x, species, to = NULL, metric = c("cosine", "eucl
     names(out) <- rownames(V)
     return(out)
   }
-  j <- match(to, rownames(V))
-  if (is.na(j)) stop(sprintf("species '%s' not in embedding.", to), call. = FALSE)
+  j <- .species_row(V, to, "to")
   if (metric == "cosine") {
-    sum(V[i, ] * V[j, ]) / sqrt(sum(V[i, ]^2) * sum(V[j, ]^2))
+    .cosine_sim(V[i, , drop = FALSE], V[j, , drop = FALSE])[1L, 1L]
   } else {
     sqrt(sum((V[i, ] - V[j, ])^2))
   }
+}
+
+## Row of the embedding matrix holding one species id.
+.species_row <- function(V, species, arg) {
+  if (length(species) != 1L || is.na(species))
+    stop(sprintf("`%s` must be a single species id.", arg), call. = FALSE)
+  i <- match(as.character(species), rownames(V))
+  if (is.na(i)) stop(sprintf("species '%s' not in embedding.", species), call. = FALSE)
+  i
 }

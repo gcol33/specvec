@@ -44,3 +44,21 @@ test_that("euclidean nearest returns a distance column ranked ascending", {
   expect_true("distance" %in% names(nn))
   expect_true(all(diff(nn$distance) >= -1e-9))
 })
+
+test_that("scalar and vector species_similarity agree for a zero species vector", {
+  V <- rbind(A = c(1, 0), B = c(1, 1), C = c(0, 0))
+  emb <- structure(list(V = V, species = rownames(V)), class = "specvec_embedding")
+  all_sim <- species_similarity(emb, "A")
+  for (s in rownames(V))
+    expect_equal(species_similarity(emb, "A", to = s), unname(all_sim[s]), info = s)
+  expect_identical(species_similarity(emb, "A", to = "C"), 0)
+})
+
+test_that("a non-scalar focal species is refused with a clear message", {
+  V <- rbind(A = c(1, 0), B = c(1, 1), C = c(0, 1))
+  emb <- structure(list(V = V, species = rownames(V)), class = "specvec_embedding")
+  expect_error(nearest_species(emb, c("A", "B")), "single species id")
+  expect_error(species_similarity(emb, c("A", "B")), "single species id")
+  expect_error(species_similarity(emb, "A", to = c("B", "C")), "single species id")
+  expect_error(nearest_species(emb, "Z"), "not in embedding")
+})
