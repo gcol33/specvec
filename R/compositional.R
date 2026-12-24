@@ -14,13 +14,16 @@
 ## log(cov_i / cov_j) makes T[i,j] = Sigma_ii + Sigma_jj - 2 Sigma_ij (the
 ## classical distance-to-Gram identity). Pairs co-present in fewer than two plots
 ## have no defined log-ratio variance and are filled with the largest observed
-## variation (compositionally most dissimilar). The pairwise co-present estimate
+## variation (compositionally most dissimilar). A record with cover 0 has no
+## log-ratio, so it is off the composition's support and counts as an absence:
+## its pairs are estimated from the plots where both species have cover. The
+## pairwise co-present estimate
 ## of T (each pair on its own plot set) is the same approximation SparCC makes;
 ## it is what lets the operator be built from sparse data without zero-imputing
 ## the full plot x species table.
 .clr_covariance <- function(COV, species, min_copresent = 2L) {
   S <- length(species)
-  COVt <- methods::as(methods::as(COV, "generalMatrix"), "TsparseMatrix")
+  COVt <- methods::as(methods::as(Matrix::drop0(COV), "generalMatrix"), "TsparseMatrix")
   ii <- COVt@i + 1L; jj <- COVt@j + 1L
   ## presence and log-cover on the present pattern. log(cover)=0 at cover=1 is a
   ## harmless zero: it contributes 0 to every sum it appears in, and presence is
