@@ -12,7 +12,9 @@
 #' @param dim Embedding dimension; ignored if `embedding` is supplied.
 #' @param weights `"cover"` (default when cover is present) or `"presence"`.
 #' @param embedding Optional pre-fitted `specvec_embedding` to pool, instead of
-#'   fitting one here.
+#'   fitting one here. It may cover more species than `x`: a species without a
+#'   record in `x` contributes nothing. It must share at least one species with
+#'   `x`.
 #' @param normalize If `TRUE`, L2-normalize each plot vector after pooling.
 #' @param time Optional time window (see [species_embedding()]): pool (and, when
 #'   fitting, train on) only plots in the window. `NULL` (default) uses all
@@ -49,10 +51,9 @@ community_embedding <- function(x, method = "abund_pmi", dim = 64L,
   }
 
   rows <- if (is.null(time)) seq_len(nrow(x$P)) else .time_rows(x, time)
-  ks <- match(embedding$species, x$species)
-  V <- embedding$V
-  W <- if (weights == "cover") x$COV[rows, ks, drop = FALSE] else x$P[rows, ks, drop = FALSE]
-  U <- .pool_rows(W, V)
+  al <- .align_species(embedding$V, x, "embedding")
+  M <- if (weights == "cover") x$COV else x$P
+  U <- .pool_rows(M[rows, al$cols, drop = FALSE], al$V)
   if (normalize) U <- .l2_normalize_rows(U)
   rownames(U) <- x$plots[rows]
 

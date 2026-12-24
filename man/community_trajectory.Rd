@@ -37,7 +37,9 @@ number outside the index range is read as a label, e.g. \code{2000}), or a
 
 \item{k}{Neighbours averaged in the novelty distance.}
 
-\item{frame_embedding}{Optional pre-fitted frame embedding to reuse.}
+\item{frame_embedding}{Optional pre-fitted frame embedding to reuse. It may
+cover more species than \code{x}; those without a record in \code{x} contribute
+nothing.}
 
 \item{...}{Passed to \code{\link[=species_embedding]{species_embedding()}} when fitting the frame.}
 }

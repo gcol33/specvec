@@ -259,7 +259,10 @@ community sets pooled from one frame share an axis system, so their plot vectors
 compare directly and the fit runs once instead of once per set. The reuse path
 also lets the species embedding come from a larger or more authoritative dataset
 than the plots being pooled, which is the usual setup when a small survey is
-placed in the coordinate system of a continental reference.
+placed in the coordinate system of a continental reference. Species of the
+embedding that the small survey never recorded contribute nothing to its plots;
+an embedding that shares no species with the plots, as happens when the two use
+different names, is refused with an error.
 
 `normalize = TRUE` rescales each plot vector to unit length after pooling, which
 sends every plot to the surface of a sphere and makes cosine comparisons depend

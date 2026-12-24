@@ -40,7 +40,8 @@ co-occurring plots.}
 \item{min_occurrence, min_cooccurrence}{Frame species/pair filters.}
 
 \item{frame_embedding}{Optional pre-fitted \code{specvec_embedding} to reuse as the
-frame instead of fitting one (its species become the frame).}
+frame instead of fitting one (its species become the frame). It may cover
+more species than \code{x}; those without a record in \code{x} contribute nothing.}
 
 \item{...}{Passed to \code{\link[=species_embedding]{species_embedding()}} when fitting the frame.}
 }

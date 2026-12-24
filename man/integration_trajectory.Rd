@@ -48,7 +48,8 @@ so a smaller value still means closer for both).}
 \item{min_occurrence, min_cooccurrence}{Frame species/pair filters.}
 
 \item{frame_embedding}{Optional pre-fitted \code{specvec_embedding} to reuse as the
-frame instead of fitting one.}
+frame instead of fitting one. It may cover more species than \code{x}; those
+without a record in \code{x} contribute nothing.}
 
 \item{...}{Passed to \code{\link[=species_embedding]{species_embedding()}} when fitting the frame.}
 }

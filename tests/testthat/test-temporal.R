@@ -132,3 +132,44 @@ test_that("a numeric window label is accepted as the novelty reference", {
   expect_error(run(1995), "neither a window index")
   expect_error(run(c(1990, 2000)), "single window label")
 })
+
+test_that("a frame fitted on more species than the data holds is reused as is", {
+  df <- sim_drift(n_windows = 3L, plots_per_window = 60L, per_cluster = 8L, seed = 5L,
+                  abundance = TRUE)
+  gone <- c("a1", "b1")
+  full <- specvec(df, "plot", "species", abundance = "cover", time = "decade")
+  part <- specvec(df[!df$species %in% gone, ], "plot", "species", abundance = "cover",
+                  time = "decade")
+  fr <- species_embedding(full, "abund_pmi", dim = 5L, min_occurrence = 3L)
+  expect_true(all(gone %in% fr$species))
+  ## species without a record weigh nothing: same result as a frame without them
+  fr_part <- fr
+  fr_part$V <- fr$V[!fr$species %in% gone, ]
+  fr_part$species <- rownames(fr_part$V)
+
+  tr <- species_trajectory(part, species = "X", frame_embedding = fr)
+  expect_equal(tr$U, species_trajectory(part, species = "X", frame_embedding = fr_part)$U)
+  expect_false(anyNA(tr$U))
+  expect_identical(tr$frame$V, fr$V)
+  expect_equal(tr$from$frame_species, nrow(fr$V))
+
+  expect_equal(community_trajectory(part, frame_embedding = fr)$novelty,
+               community_trajectory(part, frame_embedding = fr_part)$novelty)
+
+  for (nat in list(NULL, c("a1", "a2", "b2"))) {
+    it <- integration_trajectory(part, species = "X", native = nat, frame_embedding = fr)
+    expect_equal(it$distance,
+                 integration_trajectory(part, species = "X", native = nat,
+                                        frame_embedding = fr_part)$distance)
+    expect_false(anyNA(it$distance))
+  }
+  expect_error(integration_trajectory(part, species = "X", native = gone, frame_embedding = fr),
+               "no species of `native` .*a1, b1.* in the data")
+
+  fr_none <- fr
+  rownames(fr_none$V) <- fr_none$species <- paste0("zz", seq_along(fr$species))
+  expect_error(species_trajectory(part, species = "X", frame_embedding = fr_none),
+               "no species of `frame_embedding` .*zz1")
+  expect_error(community_trajectory(part, frame_embedding = fr_none),
+               "no species of `frame_embedding` .*zz1")
+})

@@ -46,6 +46,23 @@
   as.matrix(W %*% V) / total
 }
 
+## Line up species vectors with the species columns of a specvec_data. Returns the
+## rows of V whose species occur in `x` and the matching columns of x$P / x$COV. A
+## species without a record in `x` has weight zero in every plot, so leaving it out
+## does not change any pooled vector. No shared species at all means the two objects
+## name their species differently. `arg` is the argument V came from.
+.align_species <- function(V, x, arg) {
+  cols <- match(rownames(V), x$species)
+  shared <- !is.na(cols)
+  if (!any(shared)) {
+    some <- function(ids) paste0(paste(utils::head(ids, 5L), collapse = ", "),
+                                 if (length(ids) > 5L) ", ..." else "")
+    stop(sprintf("no species of `%s` (%s) occur in the data (%s).",
+                 arg, some(rownames(V)), some(x$species)), call. = FALSE)
+  }
+  list(V = V[shared, , drop = FALSE], cols = cols[shared])
+}
+
 ## Capture the session RNG state, and put a captured state back. A state of NULL
 ## means the session had not drawn a random number yet.
 .rng_state <- function() {

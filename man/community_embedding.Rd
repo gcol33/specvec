@@ -28,7 +28,9 @@ community_embedding(
 \item{weights}{\code{"cover"} (default when cover is present) or \code{"presence"}.}
 
 \item{embedding}{Optional pre-fitted \code{specvec_embedding} to pool, instead of
-fitting one here.}
+fitting one here. It may cover more species than \code{x}: a species without a
+record in \code{x} contributes nothing. It must share at least one species with
+\code{x}.}
 
 \item{normalize}{If \code{TRUE}, L2-normalize each plot vector after pooling.}
 

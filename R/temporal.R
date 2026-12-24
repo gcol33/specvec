@@ -96,7 +96,8 @@
 #'   co-occurring plots.
 #' @param min_occurrence,min_cooccurrence Frame species/pair filters.
 #' @param frame_embedding Optional pre-fitted `specvec_embedding` to reuse as the
-#'   frame instead of fitting one (its species become the frame).
+#'   frame instead of fitting one (its species become the frame). It may cover
+#'   more species than `x`; those without a record in `x` contribute nothing.
 #' @param ... Passed to [species_embedding()] when fitting the frame.
 #' @return A `specvec_trajectory`: `U` (focal x window x dim array, `NA` where a
 #'   focal species has no co-occurrence in a window), `support` (focal x window
@@ -143,8 +144,8 @@ species_trajectory <- function(x, species, frame = NULL, by = NULL,
     stop("`frame_embedding` must be a specvec_embedding.", call. = FALSE)
   }
 
-  Vf <- frame_embedding$V
-  fr_idx <- match(rownames(Vf), x$species)
+  al <- .align_species(frame_embedding$V, x, "frame_embedding")
+  Vf <- al$V
   focal_idx <- match(species, x$species)
   use_cover <- weights == "cover" && !is.null(x$COV)
   Mfull <- if (use_cover) x$COV else x$P
@@ -158,7 +159,7 @@ species_trajectory <- function(x, species, frame = NULL, by = NULL,
   for (w in seq_len(nW)) {
     rows <- win$rows[[w]]
     Wfoc <- Mfull[rows, focal_idx, drop = FALSE]    # window plots x focal
-    Wfr  <- Mfull[rows, fr_idx,    drop = FALSE]    # window plots x frame
+    Wfr  <- Mfull[rows, al$cols,   drop = FALSE]    # window plots x frame
     if (use_cover) { Wfoc <- sqrt(Wfoc); Wfr <- sqrt(Wfr) }
     A <- as.matrix(Matrix::crossprod(Wfr, Wfoc))    # frame x focal co-occurrence
     present <- as.numeric(Matrix::colSums(Mfull[rows, focal_idx, drop = FALSE] > 0))
@@ -178,7 +179,7 @@ species_trajectory <- function(x, species, frame = NULL, by = NULL,
                          stringsAsFactors = FALSE),
     species = species, weights = weights,
     from = list(method = frame_embedding$method %||% method, dim = D,
-                frame_species = nrow(Vf))
+                frame_species = nrow(frame_embedding$V))
   ), class = "specvec_trajectory")
 }
 
@@ -246,7 +247,9 @@ as.data.frame.specvec_trajectory <- function(x, ..., na.rm = FALSE) {
 #' @param weights `"cover"` (default when present) or `"presence"` pooling.
 #' @param normalize If `TRUE`, L2-normalize each community vector before scoring.
 #' @param k Neighbours averaged in the novelty distance.
-#' @param frame_embedding Optional pre-fitted frame embedding to reuse.
+#' @param frame_embedding Optional pre-fitted frame embedding to reuse. It may
+#'   cover more species than `x`; those without a record in `x` contribute
+#'   nothing.
 #' @param ... Passed to [species_embedding()] when fitting the frame.
 #' @return A `specvec_community_trajectory`: `communities` (per-window plot x dim
 #'   matrices in the shared frame), a `novelty` table (window, center, n_plots,
@@ -282,8 +285,7 @@ community_trajectory <- function(x, by = NULL, reference = NULL,
     stop("`frame_embedding` must be a specvec_embedding.", call. = FALSE)
   }
 
-  Vf <- frame_embedding$V
-  ks <- match(rownames(Vf), x$species)
+  al <- .align_species(frame_embedding$V, x, "frame_embedding")
   use_cover <- weights == "cover" && !is.null(x$COV)
   Mfull <- if (use_cover) x$COV else x$P
 
@@ -293,7 +295,7 @@ community_trajectory <- function(x, by = NULL, reference = NULL,
   names(communities) <- win$labels
   for (w in seq_len(nW)) {
     rows <- win$rows[[w]]
-    U <- .pool_rows(Mfull[rows, ks, drop = FALSE], Vf)
+    U <- .pool_rows(Mfull[rows, al$cols, drop = FALSE], al$V)
     if (normalize) U <- .l2_normalize_rows(U)
     rownames(U) <- x$plots[rows]
     communities[[w]] <- U
@@ -318,7 +320,7 @@ community_trajectory <- function(x, by = NULL, reference = NULL,
   structure(list(
     communities = communities, novelty = novelty, frame = frame_embedding,
     reference = ref_label$label, weights = weights,
-    from = list(method = frame_embedding$method %||% method, dim = ncol(Vf))
+    from = list(method = frame_embedding$method %||% method, dim = ncol(al$V))
   ), class = "specvec_community_trajectory")
 }
 

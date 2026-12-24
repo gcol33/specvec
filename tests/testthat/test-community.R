@@ -92,3 +92,29 @@ test_that("a plot with no weight pools to the zero vector", {
   W <- Matrix::sparseMatrix(i = c(1L, 1L), j = c(1L, 2L), x = c(0.2, 0.2), dims = c(2L, 2L))
   expect_equal(.pool_rows(W, V), rbind(c(0.5, 0.5), c(0, 0)))
 })
+
+test_that("an embedding fitted on more species than the data holds places the plots", {
+  df <- sim_communities(M = 120L, S = 20L, seed = 3L, abundance = TRUE)
+  emb <- species_embedding(specvec(df, "plot", "species", "cover"),
+                           "abund_pmi", dim = 4L, min_occurrence = 1L)
+  sub <- df[df$plot %in% paste0("p", 1:5), ]
+  x <- specvec(sub, "plot", "species", "cover")
+  absent <- setdiff(emb$species, x$species)
+  expect_gt(length(absent), 0L)
+
+  for (w in c("cover", "presence")) {
+    U <- community_embedding(x, embedding = emb, weights = w)$U
+    M <- as.matrix(if (w == "cover") x$COV else x$P)
+    manual <- (M %*% emb$V[colnames(M), ]) / rowSums(M)
+    expect_equal(U, manual, info = w)
+  }
+})
+
+test_that("an embedding sharing no species with the data is refused by name", {
+  df <- sim_communities(M = 60L, S = 10L, seed = 3L)
+  emb <- species_embedding(specvec(df, "plot", "species"), "pmi", dim = 3L,
+                           min_occurrence = 1L)
+  other <- specvec(transform(df, species = sub("s", "t", species)), "plot", "species")
+  expect_error(suppressMessages(community_embedding(other, embedding = emb)),
+               "no species of `embedding` .*s1.* in the data .*t1")
+})

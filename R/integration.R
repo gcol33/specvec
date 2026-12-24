@@ -54,7 +54,8 @@
 #'   so a smaller value still means closer for both).
 #' @param min_occurrence,min_cooccurrence Frame species/pair filters.
 #' @param frame_embedding Optional pre-fitted `specvec_embedding` to reuse as the
-#'   frame instead of fitting one.
+#'   frame instead of fitting one. It may cover more species than `x`; those
+#'   without a record in `x` contribute nothing.
 #' @param ... Passed to [species_embedding()] when fitting the frame.
 #' @return A `specvec_integration`: `distance` (focal x window distance to the
 #'   native centroid, `NA` where the focal has no co-occurrence or a window holds
@@ -121,18 +122,17 @@ integration_trajectory <- function(x, species, native = NULL, frame = NULL,
   ## same frame as the focal, so the focal-to-native distance lives in one space.
   use_cover <- tr$weights == "cover" && !is.null(x$COV)
   Mfull <- if (use_cover) x$COV else x$P
-  nat_cols <- match(native_in_frame, x$species)
-  Vnat <- Vf[native_in_frame, , drop = FALSE]
+  nat <- .align_species(Vf[native_in_frame, , drop = FALSE], x, "native")
 
   win <- .time_windows(x, by)
   nW <- length(win$rows); D <- ncol(Vf)
   Cnat <- matrix(NA_real_, nW, D, dimnames = list(win$labels, NULL))
   nat_support <- stats::setNames(integer(nW), win$labels)
   for (w in seq_len(nW)) {
-    Wn <- Mfull[win$rows[[w]], nat_cols, drop = FALSE]   # window plots x native
+    Wn <- Mfull[win$rows[[w]], nat$cols, drop = FALSE]   # window plots x native
     has <- as.numeric(Matrix::rowSums(Wn)) > 0
     nat_support[w] <- sum(has)
-    if (any(has)) Cnat[w, ] <- colMeans(.pool_rows(Wn[has, , drop = FALSE], Vnat))
+    if (any(has)) Cnat[w, ] <- colMeans(.pool_rows(Wn[has, , drop = FALSE], nat$V))
   }
 
   ## focal x window distance to the native centroid.
