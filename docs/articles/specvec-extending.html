@@ -322,25 +322,21 @@ shares.</p>
 <span><span class="co">#&gt; [1] 0.001 0.080 0.875</span></span></code></pre></div>
 <p>Class 1 returns 0.001, class 5 returns 0.08, class 9 returns 0.875,
 matching the midpoints divided by 100. To feed a survey recorded on this
-scale into <code><a href="../reference/specvec.html">specvec()</a></code>, convert the column first and pass the
-result as proportions. The <code>cover_scale</code> argument of
-<code><a href="../reference/specvec.html">specvec()</a></code> is restricted to the three built-in names, so a
-freshly registered scale is applied at the
-<code><a href="../reference/cover_from_scale.html">cover_from_scale()</a></code> step rather than passed by name into
-<code><a href="../reference/specvec.html">specvec()</a></code>.</p>
+scale into <code><a href="../reference/specvec.html">specvec()</a></code>, pass the registered name as
+<code>cover_scale</code>, the same way a built-in scale is named.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">veg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>plot <span class="op">=</span> <span class="va">df</span><span class="op">$</span><span class="va">plot</span>, species <span class="op">=</span> <span class="va">df</span><span class="op">$</span><span class="va">species</span>,</span>
 <span>                  vdm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">9</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">veg</span><span class="op">$</span><span class="va">cover_prop</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cover_from_scale.html">cover_from_scale</a></span><span class="op">(</span><span class="va">veg</span><span class="op">$</span><span class="va">vdm</span>, <span class="st">"vdm"</span><span class="op">)</span></span>
 <span><span class="va">xv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/specvec.html">specvec</a></span><span class="op">(</span><span class="va">veg</span>, plot <span class="op">=</span> <span class="st">"plot"</span>, species <span class="op">=</span> <span class="st">"species"</span>,</span>
-<span>              abundance <span class="op">=</span> <span class="st">"cover_prop"</span>, cover_scale <span class="op">=</span> <span class="st">"proportion"</span><span class="op">)</span></span>
-<span><span class="va">xv</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">has_abundance</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
-<p>The converted column carries proportions in <code>[0, 1]</code>, so
-<code>cover_scale = "proportion"</code> is the right reader for it, and
-the resulting object holds cover the same as any other. A custom scale
-registered once is then a one-line conversion wherever that survey’s
-codes appear.</p>
+<span>              abundance <span class="op">=</span> <span class="st">"vdm"</span>, cover_scale <span class="op">=</span> <span class="st">"vdm"</span><span class="op">)</span></span>
+<span><span class="va">xv</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">cover_scale</span></span>
+<span><span class="co">#&gt; [1] "vdm"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">xv</span><span class="op">$</span><span class="va">COV</span><span class="op">@</span><span class="va">x</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.001 0.875</span></span></code></pre></div>
+<p>The object records the scale it was read on, and its cover matrix
+holds proportions in <code>[0, 1]</code> the same as any other. A custom
+scale registered once is then a one-word reading instruction wherever
+that survey’s codes appear.</p>
 <p>The <code>mapping</code> argument is the reason a scale is a function
 rather than a fixed table. Braun-Blanquet conventions vary by author,
 and the split classes (2a, 2b, 2m) are not universal, so the built-in

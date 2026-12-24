@@ -42,12 +42,12 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpNTkuMDR8NDczLjc2fDU5LjA0fDIxNC41Ng==)'>
-<line x1='81.16' y1='206.32' x2='195.64' y2='164.24' style='stroke-width: 0.75;' />
-<line x1='209.19' y1='159.37' x2='323.61' y2='119.13' style='stroke-width: 0.75;' />
-<line x1='337.07' y1='114.03' x2='451.73' y2='67.51' style='stroke-width: 0.75;' />
+<line x1='81.15' y1='206.30' x2='195.65' y2='163.91' style='stroke-width: 0.75;' />
+<line x1='209.19' y1='159.03' x2='323.61' y2='118.90' style='stroke-width: 0.75;' />
+<line x1='337.08' y1='113.82' x2='451.72' y2='67.50' style='stroke-width: 0.75;' />
 <circle class='theme-fill-fg' cx='74.40' cy='208.80' r='2.70' style='stroke-width: 0.75; fill: #3E3F3A;' />
-<circle class='theme-fill-fg' cx='202.40' cy='161.75' r='2.70' style='stroke-width: 0.75; fill: #3E3F3A;' />
-<circle class='theme-fill-fg' cx='330.40' cy='116.74' r='2.70' style='stroke-width: 0.75; fill: #3E3F3A;' />
+<circle class='theme-fill-fg' cx='202.40' cy='161.41' r='2.70' style='stroke-width: 0.75; fill: #3E3F3A;' />
+<circle class='theme-fill-fg' cx='330.40' cy='116.52' r='2.70' style='stroke-width: 0.75; fill: #3E3F3A;' />
 <circle class='theme-fill-fg' cx='458.40' cy='64.80' r='2.70' style='stroke-width: 0.75; fill: #3E3F3A;' />
 </g>
 <g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwyODguMDA=)'>
@@ -66,19 +66,19 @@
 <text x='330.40' y='240.48' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>2010</text>
 <text x='394.40' y='240.48' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>2015</text>
 <text x='458.40' y='240.48' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>2020</text>
-<line x1='59.04' y1='210.65' x2='59.04' y2='61.14' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='210.65' x2='51.84' y2='210.65' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='189.29' x2='51.84' y2='189.29' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='167.94' x2='51.84' y2='167.94' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='146.58' x2='51.84' y2='146.58' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='125.22' x2='51.84' y2='125.22' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='103.86' x2='51.84' y2='103.86' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='82.50' x2='51.84' y2='82.50' style='stroke-width: 0.75;' />
-<line x1='59.04' y1='61.14' x2='51.84' y2='61.14' style='stroke-width: 0.75;' />
-<text transform='translate(41.76,210.65) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>0.0</text>
-<text transform='translate(41.76,167.94) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>0.2</text>
-<text transform='translate(41.76,125.22) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>0.4</text>
-<text transform='translate(41.76,82.50) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>0.6</text>
+<line x1='59.04' y1='210.07' x2='59.04' y2='60.52' style='stroke-width: 0.75;' />
+<line x1='59.04' y1='210.07' x2='51.84' y2='210.07' style='stroke-width: 0.75;' />
+<line x1='59.04' y1='188.70' x2='51.84' y2='188.70' style='stroke-width: 0.75;' />
+<line x1='59.04' y1='167.34' x2='51.84' y2='167.34' style='stroke-width: 0.75;' />
+<line x1='59.04' y1='145.98' x2='51.84' y2='145.98' style='stroke-width: 0.75;' />
+<line x1='59.04' y1='124.61' x2='51.84' y2='124.61' style='stroke-width: 0.75;' />
+<line x1='59.04' y1='103.25' x2='51.84' y2='103.25' style='stroke-width: 0.75;' />
+<line x1='59.04' y1='81.89' x2='51.84' y2='81.89' style='stroke-width: 0.75;' />
+<line x1='59.04' y1='60.52' x2='51.84' y2='60.52' style='stroke-width: 0.75;' />
+<text transform='translate(41.76,210.07) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>0.0</text>
+<text transform='translate(41.76,167.34) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>0.2</text>
+<text transform='translate(41.76,124.61) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>0.4</text>
+<text transform='translate(41.76,81.89) rotate(-90)' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>0.6</text>
 <polygon points='59.04,214.56 473.76,214.56 473.76,59.04 59.04,59.04 ' style='stroke-width: 0.75;' />
 <text x='266.40' y='34.67' text-anchor='middle' style='font-size: 1.44em; font-weight: bold; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>community novelty relative to the 1990 baseline</text>
 <text x='266.40' y='269.28' text-anchor='middle' style='font-size: 1.2em; font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;'>decade</text>

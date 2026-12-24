@@ -40,7 +40,8 @@ community_trajectory(
 - reference:
 
   Reference window the novelty is measured against: `NULL` (default)
-  uses the first window, a window label or index picks one, or a
+  uses the first window, a window label or index picks one (a number
+  outside the index range is read as a label, e.g. `2000`), or a
   `specvec_community`/matrix supplies an external baseline.
 
 - method, dim, min_occurrence, min_cooccurrence:

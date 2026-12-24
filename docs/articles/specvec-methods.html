@@ -359,7 +359,7 @@ methods produces different embeddings from the same data.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>pmi <span class="op">=</span> <span class="fu"><a href="../reference/species_similarity.html">species_similarity</a></span><span class="op">(</span><span class="va">emb_pmi</span>, <span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>,</span>
 <span>  abund_pmi <span class="op">=</span> <span class="fu"><a href="../reference/species_similarity.html">species_similarity</a></span><span class="op">(</span><span class="va">emb_abp</span>, <span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       pmi abund_pmi </span></span>
-<span><span class="co">#&gt;       NaN         1</span></span></code></pre></div>
+<span><span class="co">#&gt;         0         1</span></span></code></pre></div>
 <p>When a dataset carries no cover column, <code>abund_pmi</code> has no
 <code>COV</code> to take the square root of, so it falls back to
 presence PMI and records that on the object with a message. The

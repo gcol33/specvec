@@ -5,11 +5,7 @@ Convert an abundance column to cover-proportion
 ## Usage
 
 ``` r
-cover_from_scale(
-  x,
-  scale = c("percent", "proportion", "braun_blanquet"),
-  mapping = NULL
-)
+cover_from_scale(x, scale = "percent", mapping = NULL)
 ```
 
 ## Arguments
@@ -21,8 +17,10 @@ cover_from_scale(
 
 - scale:
 
-  One of `"percent"`, `"proportion"`, `"braun_blanquet"`, or any
-  registered scale.
+  Name of a registered cover scale: `"percent"` (default),
+  `"proportion"`, `"braun_blanquet"`, or one added with
+  [`register_cover_scale()`](https://gcol33.github.io/specvec/reference/register_cover_scale.md).
+  A name may be abbreviated when it identifies one registered scale.
 
 - mapping:
 

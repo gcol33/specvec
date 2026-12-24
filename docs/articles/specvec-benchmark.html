@@ -480,6 +480,9 @@ and it has to do so on both metrics at once.</p>
 <span><span class="co">#&gt; $pmi$any</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $pmi$undetermined</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $abund_pmi</span></span>
 <span><span class="co">#&gt; $abund_pmi$method</span></span>
@@ -497,7 +500,10 @@ and it has to do so on both metrics at once.</p>
 <span><span class="co">#&gt; [1] FALSE</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $abund_pmi$any</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] TRUE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $abund_pmi$undetermined</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
 <p>Fixing the criterion in advance is what keeps the comparison honest.
 There is no scanning across metrics for the one on which a favoured
 method happens to look best, and no relaxing the threshold after seeing
@@ -507,7 +513,9 @@ that ties, or wins one neutral metric while tying the other, is labelled
 promoted. The print tags each non-reference method <code>BEATS</code>,
 <code>partial</code>, or <code>no advantage</code>, and shows the
 per-metric delta with a <code>[Y]</code> or <code>[n]</code> for whether
-that single metric cleared the two-sigma bar.</p>
+that single metric cleared the two-sigma bar. A run with a single seed
+has no spread to compare the delta with, so its metrics show
+<code>[?]</code> and the tag is <code>undetermined</code>.</p>
 <p>On this dataset <code>abund_pmi</code> clears the bar on
 <code>cooc_raw</code> but not on <code>link_auc</code>, where
 correspondence analysis happens to lead, so it earns a
@@ -671,15 +679,17 @@ two-sigma test meaningful.</p>
 <span>                         dim <span class="op">=</span> <span class="fl">16</span>, seeds <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, min_occurrence <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>seeds1_sd <span class="op">=</span> <span class="va">b1</span><span class="op">$</span><span class="va">summary</span><span class="op">$</span><span class="va">sd</span>, seeds5_sd <span class="op">=</span> <span class="va">b5</span><span class="op">$</span><span class="va">summary</span><span class="op">$</span><span class="va">sd</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   seeds1_sd   seeds5_sd </span></span>
-<span><span class="co">#&gt; 0.000000000 0.006195587</span></span></code></pre></div>
-<p>With one seed the sd is reported as 0 because there is nothing to
-vary over; with five seeds it takes a real value that reflects how much
-the score moves between splits. Raising <code>min_occurrence</code> is
-the third knob: a higher threshold keeps only the better-sampled
-species, which usually steadies the scores, while a lower threshold
-admits rarer species whose unstable vectors tend to lower the raw
-Spearman. The filter also sets how many species survive, and the run
-errors if the kept count drops to the dimension or below.</p>
+<span><span class="co">#&gt;          NA 0.006195587</span></span></code></pre></div>
+<p>With one seed the sd is <code>NA</code> because there is nothing to
+vary over, and the verdict for a method scored on one seed reads
+<code>undetermined</code>; with five seeds the sd takes a value that
+reflects how much the score moves between splits. Raising
+<code>min_occurrence</code> is the third knob: a higher threshold keeps
+only the better-sampled species, which usually steadies the scores,
+while a lower threshold admits rarer species whose unstable vectors tend
+to lower the raw Spearman. The filter also sets how many species
+survive, and the run errors if the kept count drops to the dimension or
+below.</p>
 </div>
 <div class="section level2">
 <h2 id="the-glove-method">The GloVe method<a class="anchor" aria-label="anchor" href="#the-glove-method"></a>

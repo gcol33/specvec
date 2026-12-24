@@ -259,7 +259,7 @@ emb_abp <- species_embedding(x, method = "abund_pmi", dim = 2, min_occurrence = 
 c(pmi = species_similarity(emb_pmi, "A", "B"),
   abund_pmi = species_similarity(emb_abp, "A", "B"))
 #>       pmi abund_pmi 
-#>       NaN         1
+#>         0         1
 ```
 
 When a dataset carries no cover column, `abund_pmi` has no `COV` to take

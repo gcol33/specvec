@@ -177,10 +177,10 @@ it
 #>   frame: method=abund_pmi  species=17  native=8
 #>   alien -> native centroid:
 #>     window        n_plots  support    euclidean
-#>     1990              300      120       1.5315
-#>     2000              300      120       1.0557
-#>     2010              300      120       0.5875
-#>     2020              300      120       0.0107
+#>     1990              300      120       1.5358
+#>     2000              300      120       1.0691
+#>     2010              300      120       0.5973
+#>     2020              300      120       0.0003
 ```
 
 The print reports the frame (here the 17 non-focal species, embedded
@@ -209,11 +209,11 @@ and the columns say exactly how much data backs each distance.
 ``` r
 
 as.data.frame(it)
-#>   species window center n_plots support native_support   distance
-#> 1   alien   1990   1990     300     120             60 1.53150716
-#> 2   alien   2000   2000     300     120             97 1.05565463
-#> 3   alien   2010   2010     300     120            134 0.58752691
-#> 4   alien   2020   2020     300     120            180 0.01065574
+#>   species window center n_plots support native_support     distance
+#> 1   alien   1990   1990     300     120             60 1.5357630212
+#> 2   alien   2000   2000     300     120             97 1.0690829998
+#> 3   alien   2010   2010     300     120            134 0.5973335942
+#> 4   alien   2020   2020     300     120            180 0.0002765011
 ```
 
 `support` is the number of plots in the window that carry the focal
@@ -258,11 +258,11 @@ native subset alone and watch the early window break.
 it_nat <- integration_trajectory(x, species = "alien", frame = natives,
                                  native = natives, dim = 16, min_occurrence = 3)
 as.data.frame(it_nat)[, c("window", "support", "native_support", "distance")]
-#>   window support native_support   distance
-#> 1   1990     120             60         NA
-#> 2   2000     120             97 0.01883309
-#> 3   2010     120            134 0.01336752
-#> 4   2020     120            180 0.01065574
+#>   window support native_support     distance
+#> 1   1990     120             60           NA
+#> 2   2000     120             97 0.0010922206
+#> 3   2010     120            134 0.0003947359
+#> 4   2020     120            180 0.0002765011
 ```
 
 The 1990 distance is now `NA`. With only the eight native species in the
@@ -290,15 +290,15 @@ itb <- integration_trajectory(x, species = c("alien", "weed"), native = natives,
                               dim = 16, min_occurrence = 3)
 db <- as.data.frame(itb)
 db[, c("species", "window", "distance")]
-#>   species window   distance
-#> 1   alien   1990 1.52612732
-#> 2   alien   2000 1.05193051
-#> 3   alien   2010 0.58541840
-#> 4   alien   2020 0.01065574
-#> 5    weed   1990 1.52606747
-#> 6    weed   2000 1.51676213
-#> 7    weed   2010 1.52063010
-#> 8    weed   2020 1.52244577
+#>   species window     distance
+#> 1   alien   1990 1.5303981423
+#> 2   alien   2000 1.0654058243
+#> 3   alien   2010 0.5952598156
+#> 4   alien   2020 0.0002765011
+#> 5    weed   1990 1.5303384572
+#> 6    weed   2000 1.5302570919
+#> 7    weed   2010 1.5305107935
+#> 8    weed   2020 1.5303558368
 ```
 
 The alien’s distance drops from roughly 1.5 to near zero, while the
@@ -347,10 +347,10 @@ data.frame(decade   = as.data.frame(it_euc)$center,
            euclidean = round(as.data.frame(it_euc)$distance, 3),
            cosine    = round(as.data.frame(it_cos)$distance, 3))
 #>   decade euclidean cosine
-#> 1   1990     1.532  1.000
-#> 2   2000     1.056  0.545
-#> 3   2010     0.588  0.121
-#> 4   2020     0.011  0.000
+#> 1   1990     1.536  1.000
+#> 2   2000     1.069  0.545
+#> 3   2010     0.597  0.121
+#> 4   2020     0.000  0.000
 ```
 
 Both metrics fall across the decades, so the integration signal survives
@@ -385,9 +385,9 @@ net_drop <- function(seed) {
 }
 drops <- vapply(1:4, net_drop, numeric(1))
 round(drops, 3)
-#> [1] 1.521 1.505 1.518 1.497
+#> [1] 1.535 1.540 1.538 1.530
 sprintf("net drop: mean %.3f, sd %.3f", mean(drops), sd(drops))
-#> [1] "net drop: mean 1.510, sd 0.011"
+#> [1] "net drop: mean 1.536, sd 0.004"
 ```
 
 The net drop is large and consistent across the four seeds, with a small

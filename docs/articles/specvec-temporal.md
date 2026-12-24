@@ -672,10 +672,10 @@ ct
 #>   frame: method=abund_pmi  species=17
 #>   reference window: 1990
 #>   window        n_plots   mean_novelty
-#>   1990              150         0.0087
-#>   2000              150         0.2289
-#>   2010              150         0.4397
-#>   2020              150         0.6829
+#>   1990              150         0.0059
+#>   2000              150         0.2278
+#>   2010              150         0.4379
+#>   2020              150         0.6800
 ```
 
 The print lists the reference window (the first, 1990, by default) and
@@ -687,10 +687,10 @@ novelty against the reference.
 
 ct$novelty
 #>   window center n_plots mean_novelty median_novelty
-#> 1   1990   1990     150  0.008678895    0.005097819
-#> 2   2000   2000     150  0.228945327    0.007046297
-#> 3   2010   2010     150  0.439703349    0.009224484
-#> 4   2020   2020     150  0.682876330    0.986544895
+#> 1   1990   1990     150  0.005932239    0.005041561
+#> 2   2000   2000     150  0.227764538    0.007032218
+#> 3   2010   2010     150  0.437897559    0.008892533
+#> 4   2020   2020     150  0.679983095    0.986544895
 ```
 
 Mean novelty climbs across the decades, because each later window’s
@@ -731,10 +731,10 @@ ct_end <- community_trajectory(x, dim = 6, min_occurrence = 2, k = 5,
                               reference = "2020")
 ct_end$novelty
 #>   window center n_plots mean_novelty median_novelty
-#> 1   1990   1990     150   0.11601077    0.107981094
-#> 2   2000   2000     150   0.08577979    0.006068735
-#> 3   2010   2010     150   0.04032158    0.004942524
-#> 4   2020   2020     150   0.01144473    0.002566378
+#> 1   1990   1990     150  0.119523888    0.107631433
+#> 2   2000   2000     150  0.089014010    0.005466471
+#> 3   2010   2010     150  0.039604607    0.004527708
+#> 4   2020   2020     150  0.003439747    0.002435559
 ```
 
 The reference can also be supplied as an index (`reference = 4` picks

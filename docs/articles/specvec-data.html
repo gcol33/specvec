@@ -260,13 +260,15 @@ reaches the embedding.</p>
 </h2>
 <p>The <code>cover_scale</code> argument tells SpecVec how to read the
 abundance column. Three scales ship: <code>"percent"</code>,
-<code>"proportion"</code>, and <code>"braun_blanquet"</code>. Each maps
-the raw values to a cover proportion in <code>[0, 1]</code>, which is
-the common currency the cover-weighted methods expect, so the choice of
-scale is a reading instruction rather than a transformation you apply
-yourself. <code><a href="../reference/cover_from_scale.html">cover_from_scale()</a></code> exposes that conversion on its
-own, which is handy for checking how a column will be read before
-committing it to a build.</p>
+<code>"proportion"</code>, and <code>"braun_blanquet"</code>, and a
+scale added with <code><a href="../reference/register_cover_scale.html">register_cover_scale()</a></code> is named the same
+way. Each maps the raw values to a cover proportion in
+<code>[0, 1]</code>, which is the common currency the cover-weighted
+methods expect, so the choice of scale is a reading instruction rather
+than a transformation you apply yourself.
+<code><a href="../reference/cover_from_scale.html">cover_from_scale()</a></code> exposes that conversion on its own,
+which is handy for checking how a column will be read before committing
+it to a build.</p>
 <p><code>"percent"</code> is the default and divides by 100, with values
 clamped to the <code>[0, 100]</code> range first, so a stray 120 lands
 at 1.0 rather than overshooting. <code>"proportion"</code> treats the

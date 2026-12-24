@@ -71,7 +71,9 @@ specvec_benchmark(
 - seeds:
 
   Integer seeds; each gives an independent split. Reported as
-  across-seed mean and SD.
+  across-seed mean and SD. The SD, and with it the verdict, needs at
+  least two seeds. The splits are drawn from the seeded streams and the
+  session's random-number state is left as it was before the call.
 
 - test_frac:
 
@@ -109,7 +111,9 @@ specvec_benchmark(
 A `specvec_benchmark`: a tidy `method x metric` summary (mean, sd, n),
 the per-seed raw rows, the run config, and the fixed-criterion verdict.
 A method "beats" the reference only if it exceeds it on both neutral
-metrics (`cooc_raw` and `link_auc`) by more than two pooled SDs.
+metrics (`cooc_raw` and `link_auc`) by more than two pooled SDs. A
+method scored on a single seed has no across-seed SD (`NA`), and its
+comparison is reported as undetermined.
 
 ## Examples
 

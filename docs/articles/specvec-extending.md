@@ -240,31 +240,25 @@ Class 1 returns 0.001, class 5 returns 0.08, class 9 returns 0.875,
 matching the midpoints divided by 100. To feed a survey recorded on this
 scale into
 [`specvec()`](https://gcol33.github.io/specvec/reference/specvec.md),
-convert the column first and pass the result as proportions. The
-`cover_scale` argument of
-[`specvec()`](https://gcol33.github.io/specvec/reference/specvec.md) is
-restricted to the three built-in names, so a freshly registered scale is
-applied at the
-[`cover_from_scale()`](https://gcol33.github.io/specvec/reference/cover_from_scale.md)
-step rather than passed by name into
-[`specvec()`](https://gcol33.github.io/specvec/reference/specvec.md).
+pass the registered name as `cover_scale`, the same way a built-in scale
+is named.
 
 ``` r
 
 veg <- data.frame(plot = df$plot, species = df$species,
                   vdm = sample(as.character(1:9), nrow(df), replace = TRUE))
-veg$cover_prop <- cover_from_scale(veg$vdm, "vdm")
 xv <- specvec(veg, plot = "plot", species = "species",
-              abundance = "cover_prop", cover_scale = "proportion")
-xv$meta$has_abundance
-#> [1] TRUE
+              abundance = "vdm", cover_scale = "vdm")
+xv$meta$cover_scale
+#> [1] "vdm"
+range(xv$COV@x)
+#> [1] 0.001 0.875
 ```
 
-The converted column carries proportions in `[0, 1]`, so
-`cover_scale = "proportion"` is the right reader for it, and the
-resulting object holds cover the same as any other. A custom scale
-registered once is then a one-line conversion wherever that survey’s
-codes appear.
+The object records the scale it was read on, and its cover matrix holds
+proportions in `[0, 1]` the same as any other. A custom scale registered
+once is then a one-word reading instruction wherever that survey’s codes
+appear.
 
 The `mapping` argument is the reason a scale is a function rather than a
 fixed table. Braun-Blanquet conventions vary by author, and the split

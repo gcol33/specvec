@@ -162,7 +162,9 @@ inputs are absent.</p></dd>
 
 <dt id="arg-seeds">seeds<a class="anchor" aria-label="anchor" href="#arg-seeds"></a></dt>
 <dd><p>Integer seeds; each gives an independent split. Reported as
-across-seed mean and SD.</p></dd>
+across-seed mean and SD. The SD, and with it the verdict, needs at least
+two seeds. The splits are drawn from the seeded streams and the session's
+random-number state is left as it was before the call.</p></dd>
 
 
 <dt id="arg-test-frac">test_frac<a class="anchor" aria-label="anchor" href="#arg-test-frac"></a></dt>
@@ -202,7 +204,9 @@ source. Override only for very large data.</p></dd>
     <p>A <code>specvec_benchmark</code>: a tidy <code>method x metric</code> summary (mean, sd, n),
 the per-seed raw rows, the run config, and the fixed-criterion verdict. A
 method "beats" the reference only if it exceeds it on both neutral metrics
-(<code>cooc_raw</code> and <code>link_auc</code>) by more than two pooled SDs.</p>
+(<code>cooc_raw</code> and <code>link_auc</code>) by more than two pooled SDs. A method scored on
+a single seed has no across-seed SD (<code>NA</code>), and its comparison is reported
+as undetermined.</p>
     </div>
 
     <div class="section level2">

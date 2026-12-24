@@ -229,20 +229,20 @@ demo <- rbind(
   data.frame(plot = "all",  species = emb$species, cover = 50))
 xg <- specvec(demo, "plot", "species", abundance = "cover")
 cg <- community_embedding(xg, embedding = emb, weights = "presence")
+cc <- community_embedding(xg, embedding = emb, weights = "cover")
 c(solo = max(abs(cg$U["solo", ] - emb$V[sp[1], ])),
-  pair = max(abs(cg$U["pair", ] - (emb$V[sp[1], ] + emb$V[sp[2], ]) / 2)))
-#> solo pair 
-#>    0    0
+  pair = max(abs(cg$U["pair", ] - (emb$V[sp[1], ] + emb$V[sp[2], ]) / 2)),
+  solo_cover = max(abs(cc$U["solo", ] - emb$V[sp[1], ])))
+#>       solo       pair solo_cover 
+#>          0          0          0
 ```
 
-Both differences are zero: the one-species plot lands on its species’
-vector, and the two-species plot lands at the midpoint of the two
-vectors. The exact landing holds for presence pooling, where the weights
-are ones and sum to the number of species. Cover pooling keeps the
-direction but can shorten the vector, because the pooling floors the
-total weight at one to keep a faint plot from blowing up, so a
-single-species plot whose total cover weight is below one sits along the
-species’ vector at reduced length rather than exactly on it.
+All three differences are zero: the one-species plot lands on its
+species’ vector, and the two-species plot lands at the midpoint of the
+two vectors. Cover pooling divides by the plot’s own total cover, so the
+single-species plot recorded at 50 percent lands on its species’ vector
+as well, and a plot’s vector depends on the shares its species hold in
+it and not on how much ground the plot covers in total.
 
 The hull property guides interpretation. A plot near the centre of the
 embedding cloud is a generalist mixture, drawing on species from across
@@ -707,7 +707,7 @@ far neighbour while still tracking the local density of the reference.
 nov <- community_novelty(comm_qry, comm_ref, k = 5)
 round(sort(nov, decreasing = TRUE)[1:8], 3)
 #>  odd2  odd3  odd5  odd1  odd6  odd4   p66   p70 
-#> 0.704 0.588 0.547 0.515 0.512 0.503 0.277 0.250
+#> 0.727 0.588 0.547 0.515 0.512 0.503 0.277 0.250
 ```
 
 The six odd plots take the top six places. They pair species the
@@ -722,7 +722,7 @@ inside the reference cloud where neighbours are close.
 is_odd <- grepl("^odd", names(nov))
 c(odd = mean(nov[is_odd]), ordinary = mean(nov[!is_odd]))
 #>       odd  ordinary 
-#> 0.5615432 0.1184275
+#> 0.5654817 0.1184275
 ```
 
 The mean novelty of the deliberately odd plots runs about four to five
@@ -789,11 +789,11 @@ sweep <- t(sapply(ks, function(k) {
 }))
 round(sweep, 3)
 #>       k   odd ordinary ratio
-#> [1,]  1 0.541    0.079 6.884
-#> [2,]  3 0.553    0.100 5.506
-#> [3,]  5 0.562    0.118 4.742
-#> [4,] 10 0.582    0.153 3.810
-#> [5,] 20 0.617    0.204 3.018
+#> [1,]  1 0.544    0.079 6.929
+#> [2,]  3 0.556    0.100 5.542
+#> [3,]  5 0.565    0.118 4.775
+#> [4,] 10 0.586    0.153 3.836
+#> [5,] 20 0.621    0.204 3.038
 ```
 
 Every score rises with `k`, because reaching for more neighbours pulls

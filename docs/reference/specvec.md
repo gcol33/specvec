@@ -17,7 +17,7 @@ specvec(
   abundance = NULL,
   time = NULL,
   labels = NULL,
-  cover_scale = c("percent", "proportion", "braun_blanquet"),
+  cover_scale = "percent",
   duplicates = c("max", "sum", "first", "error"),
   cover_mapping = NULL
 )
@@ -53,8 +53,11 @@ specvec(
 
 - cover_scale:
 
-  How to read `abundance`: `"percent"` (default), `"proportion"`, or
-  `"braun_blanquet"`. See
+  How to read `abundance`: the name of a registered cover scale,
+  `"percent"` (default), `"proportion"`, `"braun_blanquet"`, or one
+  added with
+  [`register_cover_scale()`](https://gcol33.github.io/specvec/reference/register_cover_scale.md).
+  See
   [`cover_from_scale()`](https://gcol33.github.io/specvec/reference/cover_from_scale.md).
 
 - duplicates:

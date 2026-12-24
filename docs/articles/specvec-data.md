@@ -168,7 +168,9 @@ before it reaches the embedding.
 
 The `cover_scale` argument tells SpecVec how to read the abundance
 column. Three scales ship: `"percent"`, `"proportion"`, and
-`"braun_blanquet"`. Each maps the raw values to a cover proportion in
+`"braun_blanquet"`, and a scale added with
+[`register_cover_scale()`](https://gcol33.github.io/specvec/reference/register_cover_scale.md)
+is named the same way. Each maps the raw values to a cover proportion in
 `[0, 1]`, which is the common currency the cover-weighted methods
 expect, so the choice of scale is a reading instruction rather than a
 transformation you apply yourself.
