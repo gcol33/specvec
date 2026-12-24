@@ -78,7 +78,9 @@
 #'   inputs are absent.
 #' @param dim Embedding dimension.
 #' @param seeds Integer seeds; each gives an independent split. Reported as
-#'   across-seed mean and SD.
+#'   across-seed mean and SD. The SD, and with it the verdict, needs at least
+#'   two seeds. The splits are drawn from the seeded streams and the session's
+#'   random-number state is left as it was before the call.
 #' @param test_frac Held-out plot fraction (and species fraction for traits).
 #' @param min_occurrence,min_cooccurrence Species/pair filters, applied globally
 #'   before splitting.
@@ -93,7 +95,9 @@
 #' @return A `specvec_benchmark`: a tidy `method x metric` summary (mean, sd, n),
 #'   the per-seed raw rows, the run config, and the fixed-criterion verdict. A
 #'   method "beats" the reference only if it exceeds it on both neutral metrics
-#'   (`cooc_raw` and `link_auc`) by more than two pooled SDs.
+#'   (`cooc_raw` and `link_auc`) by more than two pooled SDs. A method scored on
+#'   a single seed has no across-seed SD (`NA`), and its comparison is reported
+#'   as undetermined.
 #' @export
 #' @examples
 #' df <- data.frame(
@@ -154,6 +158,9 @@ compare_embeddings <- function(x,
     want_trait <- FALSE
   }
 
+  rng <- .rng_state()
+  on.exit(.restore_rng_state(rng), add = TRUE)
+
   rows <- list()
   for (seed in seeds) {
     set.seed(seed)
@@ -203,7 +210,7 @@ compare_embeddings <- function(x,
     v <- raw[raw$method == m, cc]; v <- v[is.finite(v)]
     agg[[length(agg) + 1L]] <- data.frame(
       method = m, metric = cc, mean = if (length(v)) mean(v) else NA_real_,
-      sd = if (length(v) > 1L) stats::sd(v) else 0, n = length(v),
+      sd = if (length(v) > 1L) stats::sd(v) else NA_real_, n = length(v),
       stringsAsFactors = FALSE)
   }
   summary_tbl <- do.call(rbind, agg)
@@ -224,6 +231,9 @@ specvec_benchmark <- compare_embeddings
 
 ## Fixed win criterion: a method beats the reference iff it exceeds it on every
 ## neutral metric by more than two pooled SDs. Reported regardless of the result.
+## The criterion compares a difference with a spread, so a metric where either
+## side has no across-seed SD (a single seed) is NA, and a method with any NA
+## metric is undetermined.
 .benchmark_verdict <- function(summary_tbl, reference, neutral) {
   methods <- unique(summary_tbl$method)
   get1 <- function(m, cc, fld) {
@@ -245,7 +255,8 @@ specvec_benchmark <- compare_embeddings
     delta <- vapply(neutral, function(cc)
       get1(m, cc, "mean") - get1(reference, cc, "mean"), numeric(1))
     out$rows[[m]] <- list(method = m, beats = per, delta = delta,
-                          all = isTRUE(all(per)), any = isTRUE(any(per)))
+                          all = isTRUE(all(per)), any = isTRUE(any(per)),
+                          undetermined = anyNA(per))
   }
   out
 }
@@ -274,7 +285,9 @@ print.specvec_benchmark <- function(x, ...) {
     cat(sprintf("  %-10s", m))
     for (cc in metrics) {
       r <- s[s$method == m & s$metric == cc, ]
-      cell <- if (nrow(r) && is.finite(r$mean)) sprintf("%.3f+-%.3f", r$mean, r$sd) else "-"
+      cell <- if (!nrow(r) || !is.finite(r$mean)) "-"
+              else if (is.finite(r$sd)) sprintf("%.3f+-%.3f", r$mean, r$sd)
+              else sprintf("%.3f", r$mean)
       cat(sprintf(" %16s", cell))
     }
     cat("\n")
@@ -290,7 +303,8 @@ print.specvec_benchmark <- function(x, ...) {
   } else {
     for (m in names(v$rows)) {
       rr <- v$rows[[m]]
-      tag <- if (rr$all) "BEATS" else if (rr$any) "partial" else "no advantage"
+      tag <- if (rr$undetermined) "undetermined (needs >= 2 seeds)"
+             else if (rr$all) "BEATS" else if (rr$any) "partial" else "no advantage"
       d <- paste(sprintf("%s%+.3f[%s]", v$neutral, rr$delta,
                          ifelse(is.na(rr$beats), "?", ifelse(rr$beats, "Y", "n"))),
                  collapse = "  ")

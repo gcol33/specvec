@@ -46,6 +46,23 @@
   as.matrix(W %*% V) / total
 }
 
+## Capture the session RNG state, and put a captured state back. A state of NULL
+## means the session had not drawn a random number yet.
+.rng_state <- function() {
+  genv <- globalenv()
+  if (exists(".Random.seed", envir = genv, inherits = FALSE))
+    get(".Random.seed", envir = genv, inherits = FALSE) else NULL
+}
+.restore_rng_state <- function(state) {
+  genv <- globalenv()
+  if (!is.null(state)) {
+    assign(".Random.seed", state, envir = genv)
+  } else if (exists(".Random.seed", envir = genv, inherits = FALSE)) {
+    rm(".Random.seed", envir = genv)
+  }
+  invisible(NULL)
+}
+
 ## Distance between two embedding points. Euclidean by default; "cosine" returns
 ## 1 - cosine similarity, so a smaller value means closer under either metric.
 .vec_dist <- function(u, v, metric = c("euclidean", "cosine")) {

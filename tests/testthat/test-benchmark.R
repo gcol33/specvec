@@ -139,3 +139,65 @@ test_that("the brute-force kNN index keeps one row per query for any k", {
   if (requireNamespace("FNN", quietly = TRUE))
     expect_identical(unname(FNN::knnx.index(ref, query, k = 2L)), i2)
 })
+
+test_that("compare_embeddings leaves the caller's RNG state as it found it", {
+  df <- sim_communities(M = 300L, S = 40L, seed = 6L, abundance = TRUE)
+  x <- specvec(df, "plot", "species", abundance = "cover")
+  run <- function() compare_embeddings(x, methods = c("ca", "abund_pmi"),
+                                       metrics = c("cooc_raw", "link_auc"),
+                                       dim = 6L, seeds = 1:2, min_occurrence = 2L)
+  genv <- globalenv()
+  had <- exists(".Random.seed", envir = genv, inherits = FALSE)
+  old <- if (had) get(".Random.seed", envir = genv) else NULL
+  on.exit(if (had) assign(".Random.seed", old, envir = genv)
+          else if (exists(".Random.seed", envir = genv, inherits = FALSE))
+            rm(".Random.seed", envir = genv), add = TRUE)
+
+  set.seed(42)
+  before <- get(".Random.seed", envir = genv)
+  b1 <- run()
+  expect_identical(get(".Random.seed", envir = genv), before)
+
+  rm(".Random.seed", envir = genv)
+  b2 <- run()
+  expect_false(exists(".Random.seed", envir = genv, inherits = FALSE))
+  expect_equal(b1$summary, b2$summary)
+})
+
+test_that("one seed gives no across-seed SD and an undetermined verdict", {
+  df <- sim_communities(M = 300L, S = 40L, seed = 6L, abundance = TRUE)
+  x <- specvec(df, "plot", "species", abundance = "cover")
+  b <- compare_embeddings(x, methods = c("ca", "pmi", "abund_pmi"),
+                          metrics = c("cooc_raw", "link_auc"),
+                          dim = 6L, seeds = 1L, min_occurrence = 2L)
+  expect_true(all(b$summary$n == 1L))
+  expect_true(all(is.na(b$summary$sd)))
+  for (r in b$verdict$rows) {
+    expect_true(all(is.na(r$beats)))
+    expect_true(r$undetermined)
+    expect_false(r$all)
+    expect_true(all(is.finite(r$delta)))
+  }
+  out <- paste(capture.output(print(b)), collapse = "\n")
+  expect_match(out, "undetermined")
+  expect_false(grepl("BEATS|no advantage|partial|NA", out))
+
+  b2 <- compare_embeddings(x, methods = c("ca", "abund_pmi"),
+                           metrics = c("cooc_raw", "link_auc"),
+                           dim = 6L, seeds = 1:2, min_occurrence = 2L)
+  expect_true(all(is.finite(b2$summary$sd)))
+  expect_false(b2$verdict$rows$abund_pmi$undetermined)
+})
+
+test_that("the verdict needs a spread on both sides", {
+  tbl <- function(sd_m, sd_ref) data.frame(
+    method = rep(c("ca", "m"), each = 2L), metric = rep(c("cooc_raw", "link_auc"), 2L),
+    mean = c(0.2, 0.7, 0.3, 0.8), sd = c(sd_ref, sd_ref, sd_m, sd_m), n = 3L)
+  neutral <- c("cooc_raw", "link_auc")
+  win <- .benchmark_verdict(tbl(0.01, 0.01), "ca", neutral)$rows$m
+  expect_true(win$all); expect_false(win$undetermined)
+  tie <- .benchmark_verdict(tbl(0.2, 0.2), "ca", neutral)$rows$m
+  expect_false(tie$all); expect_false(tie$any); expect_false(tie$undetermined)
+  one <- .benchmark_verdict(tbl(NA_real_, 0.01), "ca", neutral)$rows$m
+  expect_false(one$all); expect_true(one$undetermined)
+})

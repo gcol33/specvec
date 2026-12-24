@@ -332,7 +332,9 @@ reported whatever the outcome, so a method that ties, or wins one neutral metric
 while tying the other, is labelled `partial` or `no advantage` rather than
 quietly promoted. The print tags each non-reference method `BEATS`, `partial`, or
 `no advantage`, and shows the per-metric delta with a `[Y]` or `[n]` for whether
-that single metric cleared the two-sigma bar.
+that single metric cleared the two-sigma bar. A run with a single seed has no
+spread to compare the delta with, so its metrics show `[?]` and the tag is
+`undetermined`.
 
 On this dataset `abund_pmi` clears the bar on `cooc_raw` but not on `link_auc`,
 where correspondence analysis happens to lead, so it earns a `partial` tag rather
@@ -477,9 +479,9 @@ b5 <- compare_embeddings(x, methods = "abund_pmi", metrics = "cooc_raw",
 c(seeds1_sd = b1$summary$sd, seeds5_sd = b5$summary$sd)
 ```
 
-With one seed the sd is reported as 0 because there is nothing to vary over; with
-five seeds it takes a real value that reflects how much the score moves between
-splits. Raising `min_occurrence` is the third knob: a higher threshold keeps only
+With one seed the sd is `NA` because there is nothing to vary over, and the
+verdict for a method scored on one seed reads `undetermined`; with five seeds the
+sd takes a value that reflects how much the score moves between splits. Raising `min_occurrence` is the third knob: a higher threshold keeps only
 the better-sampled species, which usually steadies the scores, while a lower
 threshold admits rarer species whose unstable vectors tend to lower the raw
 Spearman. The filter also sets how many species survive, and the run errors if

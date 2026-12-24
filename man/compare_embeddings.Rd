@@ -50,7 +50,9 @@ inputs are absent.}
 \item{dim}{Embedding dimension.}
 
 \item{seeds}{Integer seeds; each gives an independent split. Reported as
-across-seed mean and SD.}
+across-seed mean and SD. The SD, and with it the verdict, needs at least
+two seeds. The splits are drawn from the seeded streams and the session's
+random-number state is left as it was before the call.}
 
 \item{test_frac}{Held-out plot fraction (and species fraction for traits).}
 
@@ -74,7 +76,9 @@ source. Override only for very large data.}
 A \code{specvec_benchmark}: a tidy \verb{method x metric} summary (mean, sd, n),
 the per-seed raw rows, the run config, and the fixed-criterion verdict. A
 method "beats" the reference only if it exceeds it on both neutral metrics
-(\code{cooc_raw} and \code{link_auc}) by more than two pooled SDs.
+(\code{cooc_raw} and \code{link_auc}) by more than two pooled SDs. A method scored on
+a single seed has no across-seed SD (\code{NA}), and its comparison is reported
+as undetermined.
 }
 \description{
 Score registered embedding methods on neutral ecological tasks under one fair
