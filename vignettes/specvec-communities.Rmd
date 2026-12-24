@@ -205,17 +205,17 @@ demo <- rbind(
   data.frame(plot = "all",  species = emb$species, cover = 50))
 xg <- specvec(demo, "plot", "species", abundance = "cover")
 cg <- community_embedding(xg, embedding = emb, weights = "presence")
+cc <- community_embedding(xg, embedding = emb, weights = "cover")
 c(solo = max(abs(cg$U["solo", ] - emb$V[sp[1], ])),
-  pair = max(abs(cg$U["pair", ] - (emb$V[sp[1], ] + emb$V[sp[2], ]) / 2)))
+  pair = max(abs(cg$U["pair", ] - (emb$V[sp[1], ] + emb$V[sp[2], ]) / 2)),
+  solo_cover = max(abs(cc$U["solo", ] - emb$V[sp[1], ])))
 ```
 
-Both differences are zero: the one-species plot lands on its species' vector, and
-the two-species plot lands at the midpoint of the two vectors. The exact landing
-holds for presence pooling, where the weights are ones and sum to the number of
-species. Cover pooling keeps the direction but can shorten the vector, because the
-pooling floors the total weight at one to keep a faint plot from blowing up, so a
-single-species plot whose total cover weight is below one sits along the species'
-vector at reduced length rather than exactly on it.
+All three differences are zero: the one-species plot lands on its species' vector,
+and the two-species plot lands at the midpoint of the two vectors. Cover pooling
+divides by the plot's own total cover, so the single-species plot recorded at 50
+percent lands on its species' vector as well, and a plot's vector depends on the
+shares its species hold in it and not on how much ground the plot covers in total.
 
 The hull property guides interpretation. A plot near the centre of the embedding
 cloud is a generalist mixture, drawing on species from across the space, so its

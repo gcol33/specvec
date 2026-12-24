@@ -63,3 +63,32 @@ test_that("community_similarity self-matrix has unit diagonal (cosine)", {
   expect_equal(dim(S), c(nrow(comm$U), nrow(comm$U)))
   expect_equal(unname(diag(S)), rep(1, nrow(S)), tolerance = 1e-8)
 })
+
+test_that("cover pooling is a weighted mean whatever the plot's total cover", {
+  V <- rbind(A = c(1, 0), B = c(0, 1))
+  emb <- structure(list(V = V, species = rownames(V), method = "pmi", dim = 2L,
+                        weighting = "ppmi", factorization = "eigen"),
+                   class = "specvec_embedding")
+  df <- data.frame(
+    plot    = c("solo", "thin", "thin", "full", "full", "dense", "dense"),
+    species = c("A",    "A",    "B",    "A",    "B",    "A",     "B"),
+    cover   = c(30,     10,     30,     25,     75,     30,      90),
+    stringsAsFactors = FALSE
+  )
+  x <- specvec(df, "plot", "species", abundance = "cover")
+  expect_equal(unname(Matrix::rowSums(x$COV)[c("thin", "full", "dense")]), c(0.4, 1, 1.2))
+  U <- community_embedding(x, embedding = emb, weights = "cover")$U
+
+  ## a single-species plot lands on its species vector at any cover
+  expect_equal(unname(U["solo", ]), c(1, 0))
+  ## plots with the same cover shares get the same vector, total 0.4, 1 or 1.2
+  expect_equal(unname(U["thin", ]), c(0.25, 0.75))
+  expect_equal(U["thin", ], U["full", ])
+  expect_equal(U["thin", ], U["dense", ])
+})
+
+test_that("a plot with no weight pools to the zero vector", {
+  V <- rbind(A = c(1, 0), B = c(0, 1))
+  W <- Matrix::sparseMatrix(i = c(1L, 1L), j = c(1L, 2L), x = c(0.2, 0.2), dims = c(2L, 2L))
+  expect_equal(.pool_rows(W, V), rbind(c(0.5, 0.5), c(0, 0)))
+})

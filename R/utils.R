@@ -34,11 +34,16 @@
 }
 
 ## Pool species vectors into one row per plot: weighted mean of the species
-## vectors present in each plot. W is plot x species (cover or presence), V is
-## species x dim. The single readout shared by community_embedding and the
-## benchmark's presence-mean community definition.
+## vectors present in each plot, U[p, ] = sum_s W[p, s] V[s, ] / sum_s W[p, s].
+## W is plot x species (cover or presence), V is species x dim. Dividing by the
+## plot's own total keeps every plot vector inside the convex hull of its species
+## vectors, whatever the total cover. A plot with no weight has no species to
+## average and gets the zero vector. The single readout shared by
+## community_embedding and the benchmark's presence-mean community definition.
 .pool_rows <- function(W, V) {
-  as.matrix(W %*% V) / pmax(as.numeric(Matrix::rowSums(W)), 1)
+  total <- as.numeric(Matrix::rowSums(W))
+  total[total <= 0] <- 1
+  as.matrix(W %*% V) / total
 }
 
 ## Distance between two embedding points. Euclidean by default; "cosine" returns
