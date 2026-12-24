@@ -741,7 +741,10 @@ The reference can also be supplied as an index (`reference = 4` picks
 the fourth window) or as an external `specvec_community` or matrix,
 which lets a window be scored against a baseline that lives outside the
 time series entirely, such as a reference community assembled from
-undisturbed sites.
+undisturbed sites. A decade such as `2020` works as a number too. When
+the time values are small integers, a number can be the index of one
+window and the label of another; that call stops with an error, and the
+label as a string (`"2"`) says which window is meant.
 
 ``` r
 

@@ -46,7 +46,9 @@ community_embedding(
 - embedding:
 
   Optional pre-fitted `specvec_embedding` to pool, instead of fitting
-  one here.
+  one here. It may cover more species than `x`: a species without a
+  record in `x` contributes nothing. It must share at least one species
+  with `x`.
 
 - normalize:
 

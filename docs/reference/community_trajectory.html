@@ -125,9 +125,11 @@ novelty is comparable across time (the temporal counterpart of
 
 <dt id="arg-reference">reference<a class="anchor" aria-label="anchor" href="#arg-reference"></a></dt>
 <dd><p>Reference window the novelty is measured against: <code>NULL</code>
-(default) uses the first window, a window label or index picks one (a
-number outside the index range is read as a label, e.g. <code>2000</code>), or a
-<code>specvec_community</code>/matrix supplies an external baseline.</p></dd>
+(default) uses the first window, a window label or index picks one, or a
+<code>specvec_community</code>/matrix supplies an external baseline. A number is
+accepted as either (<code>2000</code> is the window labelled 2000, <code>2</code> the second
+window); one that is the index of one window and the label of another is an
+error, and the label as a string (<code>"2"</code>) settles it.</p></dd>
 
 
 <dt id="arg-method-dim-min-occurrence-min-cooccurrence">method, dim, min_occurrence, min_cooccurrence<a class="anchor" aria-label="anchor" href="#arg-method-dim-min-occurrence-min-cooccurrence"></a></dt>
@@ -147,7 +149,9 @@ number outside the index range is read as a label, e.g. <code>2000</code>), or a
 
 
 <dt id="arg-frame-embedding">frame_embedding<a class="anchor" aria-label="anchor" href="#arg-frame-embedding"></a></dt>
-<dd><p>Optional pre-fitted frame embedding to reuse.</p></dd>
+<dd><p>Optional pre-fitted frame embedding to reuse. It may
+cover more species than <code>x</code>; those without a record in <code>x</code> contribute
+nothing.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

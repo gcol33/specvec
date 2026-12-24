@@ -40,9 +40,11 @@ community_trajectory(
 - reference:
 
   Reference window the novelty is measured against: `NULL` (default)
-  uses the first window, a window label or index picks one (a number
-  outside the index range is read as a label, e.g. `2000`), or a
-  `specvec_community`/matrix supplies an external baseline.
+  uses the first window, a window label or index picks one, or a
+  `specvec_community`/matrix supplies an external baseline. A number is
+  accepted as either (`2000` is the window labelled 2000, `2` the second
+  window); one that is the index of one window and the label of another
+  is an error, and the label as a string (`"2"`) settles it.
 
 - method, dim, min_occurrence, min_cooccurrence:
 
@@ -62,7 +64,8 @@ community_trajectory(
 
 - frame_embedding:
 
-  Optional pre-fitted frame embedding to reuse.
+  Optional pre-fitted frame embedding to reuse. It may cover more
+  species than `x`; those without a record in `x` contribute nothing.
 
 - ...:
 

@@ -1187,7 +1187,11 @@ the novel ones.</p>
 (<code>reference = 4</code> picks the fourth window) or as an external
 <code>specvec_community</code> or matrix, which lets a window be scored
 against a baseline that lives outside the time series entirely, such as
-a reference community assembled from undisturbed sites.</p>
+a reference community assembled from undisturbed sites. A decade such as
+<code>2020</code> works as a number too. When the time values are small
+integers, a number can be the index of one window and the label of
+another; that call stops with an error, and the label as a string
+(<code>"2"</code>) says which window is meant.</p>
 <div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ct_idx</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/community_trajectory.html">community_trajectory</a></span><span class="op">(</span><span class="va">x</span>, dim <span class="op">=</span> <span class="fl">6</span>, min_occurrence <span class="op">=</span> <span class="fl">2</span>, k <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>                              reference <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>

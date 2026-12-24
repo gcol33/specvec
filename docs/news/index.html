@@ -77,6 +77,43 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="specvec-development-version">specvec (development version)<a class="anchor" aria-label="anchor" href="#specvec-development-version"></a></h2>
+<div class="section level3">
+<h3 id="changed-behaviour-development-version">Changed behaviour<a class="anchor" aria-label="anchor" href="#changed-behaviour-development-version"></a></h3>
+<ul><li>Cover pooling is a weighted mean at any total cover. <code><a href="../reference/community_embedding.html">community_embedding()</a></code>, <code><a href="../reference/community_trajectory.html">community_trajectory()</a></code> and <code><a href="../reference/integration_trajectory.html">integration_trajectory()</a></code> divided by the plot’s total cover only when it exceeded 100 %, so sparse plots were shrunk towards the origin. Cover-pooled vectors and the distances computed from them change for plots with a total cover below 100 %; presence pooling is unchanged.</li>
+<li>
+<code><a href="../reference/specvec.html">specvec()</a></code> applies <code>duplicates = "error"</code> to presence-only data, and counts duplicated plot-species pairs in <code>meta$n_duplicates</code> whether or not a cover column is given. Both used to take effect only with a cover column.</li>
+<li>
+<code><a href="../reference/compare_embeddings.html">compare_embeddings()</a></code> run with a single seed reports the standard deviation as <code>NA</code> and the verdict as undetermined. It used to report a standard deviation of 0, which made any positive difference count as a win.</li>
+<li>
+<code><a href="../reference/community_trajectory.html">community_trajectory()</a></code> stops when a number passed as <code>reference</code> is the index of one window and the label of another (time coded 2, 3, 4 and <code>reference = 2</code>). It used to take the index. Pass the label as a string to pick the window.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
+<ul><li>
+<code>specvec(cover_scale = )</code> and <code>cover_from_scale(scale = )</code> accept any scale added with <code><a href="../reference/register_cover_scale.html">register_cover_scale()</a></code>.</li>
+<li>
+<code>community_embedding(embedding = )</code> and the <code>frame_embedding =</code> argument of the trajectory functions accept an embedding that covers more species than the data. Species without a record contribute nothing; this used to fail with a subscript error. An embedding that shares no species with the data is refused with an error naming both sets.</li>
+<li>
+<code>community_trajectory(reference = )</code> accepts a numeric window label, such as <code>2000</code> for decade-coded time.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li>A factor cover column is read by its values. It was converted through its internal level codes.</li>
+<li>Under <code>duplicates = "sum"</code>, a pair whose only cover is missing gets the median cover, as under the other rules. It became cover 0.</li>
+<li>
+<code>clr</code> treats a record with cover 0 as an absence. Its log-ratio was infinite, and every pair of species in that plot was filled with the largest observed variation.</li>
+<li>
+<code>community_trajectory(reference = )</code> no longer truncates a fractional number to a window index.</li>
+<li>
+<code><a href="../reference/species_similarity.html">species_similarity()</a></code> returns 0 for the cosine similarity with a zero vector when <code>to</code> is given, as it does without <code>to</code>; it returned <code>NaN</code>. <code><a href="../reference/nearest_species.html">nearest_species()</a></code> and <code><a href="../reference/species_similarity.html">species_similarity()</a></code> report a species argument that is not a single id.</li>
+<li>
+<code><a href="../reference/compare_embeddings.html">compare_embeddings()</a></code> scores habitat and trait recovery correctly for <code>knn_k = 1</code> when the FNN package is not installed.</li>
+<li>
+<code><a href="../reference/compare_embeddings.html">compare_embeddings()</a></code> leaves the random number state of the session as it was.</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="specvec-030">specvec 0.3.0<a class="anchor" aria-label="anchor" href="#specvec-030"></a></h2>
 <p>Alien integration, and a compositional method for the abundance fork.</p>
 <div class="section level3">

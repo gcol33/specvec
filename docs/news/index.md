@@ -1,5 +1,70 @@
 # Changelog
 
+## specvec (development version)
+
+### Changed behaviour
+
+- Cover pooling is a weighted mean at any total cover.
+  [`community_embedding()`](https://gcol33.github.io/specvec/reference/community_embedding.md),
+  [`community_trajectory()`](https://gcol33.github.io/specvec/reference/community_trajectory.md)
+  and
+  [`integration_trajectory()`](https://gcol33.github.io/specvec/reference/integration_trajectory.md)
+  divided by the plot’s total cover only when it exceeded 100 %, so
+  sparse plots were shrunk towards the origin. Cover-pooled vectors and
+  the distances computed from them change for plots with a total cover
+  below 100 %; presence pooling is unchanged.
+- [`specvec()`](https://gcol33.github.io/specvec/reference/specvec.md)
+  applies `duplicates = "error"` to presence-only data, and counts
+  duplicated plot-species pairs in `meta$n_duplicates` whether or not a
+  cover column is given. Both used to take effect only with a cover
+  column.
+- [`compare_embeddings()`](https://gcol33.github.io/specvec/reference/compare_embeddings.md)
+  run with a single seed reports the standard deviation as `NA` and the
+  verdict as undetermined. It used to report a standard deviation of 0,
+  which made any positive difference count as a win.
+- [`community_trajectory()`](https://gcol33.github.io/specvec/reference/community_trajectory.md)
+  stops when a number passed as `reference` is the index of one window
+  and the label of another (time coded 2, 3, 4 and `reference = 2`). It
+  used to take the index. Pass the label as a string to pick the window.
+
+### New features
+
+- `specvec(cover_scale = )` and `cover_from_scale(scale = )` accept any
+  scale added with
+  [`register_cover_scale()`](https://gcol33.github.io/specvec/reference/register_cover_scale.md).
+- `community_embedding(embedding = )` and the `frame_embedding =`
+  argument of the trajectory functions accept an embedding that covers
+  more species than the data. Species without a record contribute
+  nothing; this used to fail with a subscript error. An embedding that
+  shares no species with the data is refused with an error naming both
+  sets.
+- `community_trajectory(reference = )` accepts a numeric window label,
+  such as `2000` for decade-coded time.
+
+### Bug fixes
+
+- A factor cover column is read by its values. It was converted through
+  its internal level codes.
+- Under `duplicates = "sum"`, a pair whose only cover is missing gets
+  the median cover, as under the other rules. It became cover 0.
+- `clr` treats a record with cover 0 as an absence. Its log-ratio was
+  infinite, and every pair of species in that plot was filled with the
+  largest observed variation.
+- `community_trajectory(reference = )` no longer truncates a fractional
+  number to a window index.
+- [`species_similarity()`](https://gcol33.github.io/specvec/reference/species_similarity.md)
+  returns 0 for the cosine similarity with a zero vector when `to` is
+  given, as it does without `to`; it returned `NaN`.
+  [`nearest_species()`](https://gcol33.github.io/specvec/reference/nearest_species.md)
+  and
+  [`species_similarity()`](https://gcol33.github.io/specvec/reference/species_similarity.md)
+  report a species argument that is not a single id.
+- [`compare_embeddings()`](https://gcol33.github.io/specvec/reference/compare_embeddings.md)
+  scores habitat and trait recovery correctly for `knn_k = 1` when the
+  FNN package is not installed.
+- [`compare_embeddings()`](https://gcol33.github.io/specvec/reference/compare_embeddings.md)
+  leaves the random number state of the session as it was.
+
 ## specvec 0.3.0
 
 Alien integration, and a compositional method for the abundance fork.

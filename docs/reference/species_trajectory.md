@@ -70,7 +70,8 @@ species_trajectory(
 - frame_embedding:
 
   Optional pre-fitted `specvec_embedding` to reuse as the frame instead
-  of fitting one (its species become the frame).
+  of fitting one (its species become the frame). It may cover more
+  species than `x`; those without a record in `x` contribute nothing.
 
 - ...:
 

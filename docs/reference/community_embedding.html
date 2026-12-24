@@ -132,7 +132,9 @@ mean of present species vectors.</p>
 
 <dt id="arg-embedding">embedding<a class="anchor" aria-label="anchor" href="#arg-embedding"></a></dt>
 <dd><p>Optional pre-fitted <code>specvec_embedding</code> to pool, instead of
-fitting one here.</p></dd>
+fitting one here. It may cover more species than <code>x</code>: a species without a
+record in <code>x</code> contributes nothing. It must share at least one species with
+<code>x</code>.</p></dd>
 
 
 <dt id="arg-normalize">normalize<a class="anchor" aria-label="anchor" href="#arg-normalize"></a></dt>
