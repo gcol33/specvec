@@ -55,8 +55,15 @@
   k <- min(as.integer(k), nrow(ref))
   if (requireNamespace("FNN", quietly = TRUE))
     return(FNN::knnx.index(ref, query, k = k))
+  .knn_index_brute(ref, query, k)
+}
+
+## Brute-force kNN index: one row per query, k columns (also for k = 1 or a
+## single query, where apply() would otherwise drop the matrix shape).
+.knn_index_brute <- function(ref, query, k) {
   D <- .pairwise_euclid(query, ref)
-  t(apply(D, 1L, function(row) order(row)[seq_len(k)]))
+  idx <- vapply(seq_len(nrow(D)), function(q) order(D[q, ])[seq_len(k)], integer(k))
+  matrix(idx, nrow = nrow(D), ncol = k, byrow = TRUE)
 }
 
 .knn_vote <- function(ref, query, y, k) {

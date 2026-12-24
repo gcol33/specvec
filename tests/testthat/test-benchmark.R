@@ -125,3 +125,17 @@ test_that("glove runs through the benchmark when text2vec is available", {
                           min_occurrence = 2L, glove_iter = 8L)
   expect_true("glove" %in% b$summary$method)
 })
+
+test_that("the brute-force kNN index keeps one row per query for any k", {
+  ref <- cbind(c(0, 1, 2, 10), 0)
+  query <- cbind(c(0.1, 1.9, 9), 0)
+  i1 <- .knn_index_brute(ref, query, 1L)
+  expect_identical(dim(i1), c(3L, 1L))
+  expect_identical(i1[, 1L], c(1L, 3L, 4L))
+  i2 <- .knn_index_brute(ref, query, 2L)
+  expect_identical(i2, rbind(c(1L, 2L), c(3L, 2L), c(4L, 3L)))
+  expect_identical(dim(.knn_index_brute(ref, query[1L, , drop = FALSE], 2L)), c(1L, 2L))
+
+  if (requireNamespace("FNN", quietly = TRUE))
+    expect_identical(unname(FNN::knnx.index(ref, query, k = 2L)), i2)
+})
