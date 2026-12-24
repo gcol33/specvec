@@ -73,11 +73,13 @@ specvec <- function(data, plot, species, abundance = NULL, time = NULL,
   if (has_ab) {
     cov_raw <- cover_from_scale(dt[[abundance]], scale = cover_scale, mapping = cover_mapping)
     agg <- data.table::data.table(p = pi_, s = si_, cov = as.numeric(cov_raw))
+    agg[, obs := !is.na(cov)]
     cagg <- switch(
       duplicates,
       max   = agg[, list(cov = suppressWarnings(max(cov, na.rm = TRUE))), by = c("p", "s")],
-      sum   = agg[, list(cov = if (all(is.na(cov))) NA_real_ else sum(cov, na.rm = TRUE)),
-                  by = c("p", "s")],
+      ## a pair with no observed cover stays NA (sum(na.rm = TRUE) alone gives 0)
+      sum   = agg[, list(cov = sum(cov, na.rm = TRUE), obs = sum(obs)), by = c("p", "s")
+                  ][obs == 0L, cov := NA_real_][, obs := NULL],
       first = agg[, list(cov = cov[1L]), by = c("p", "s")],
       error = agg[, list(cov = cov[1L]), by = c("p", "s")]
     )

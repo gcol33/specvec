@@ -7,4 +7,4 @@
 #' @importFrom data.table := .N
 NULL
 
-utils::globalVariables(c("cov", "N", "p", "s"))
+utils::globalVariables(c("cov", "N", "obs", "p", "s"))
