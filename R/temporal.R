@@ -239,7 +239,8 @@ as.data.frame.specvec_trajectory <- function(x, ..., na.rm = FALSE) {
 #' @param x A `specvec_data` object built with a `time` column.
 #' @param by Window definition (see [species_trajectory()]).
 #' @param reference Reference window the novelty is measured against: `NULL`
-#'   (default) uses the first window, a window label or index picks one, or a
+#'   (default) uses the first window, a window label or index picks one (a
+#'   number outside the index range is read as a label, e.g. `2000`), or a
 #'   `specvec_community`/matrix supplies an external baseline.
 #' @param method,dim,min_occurrence,min_cooccurrence Frame embedding controls.
 #' @param weights `"cover"` (default when present) or `"presence"` pooling.
@@ -323,7 +324,8 @@ community_trajectory <- function(x, by = NULL, reference = NULL,
 
 ## Resolve the novelty reference into a plot x dim matrix and a label. NULL ->
 ## first window; a window label/index -> that window; a community/matrix ->
-## external baseline.
+## external baseline. A number is read as a window index when it is one, and as
+## a window label otherwise (numeric time such as a decade labels its windows).
 .resolve_reference <- function(reference, win, communities) {
   if (is.null(reference))
     return(list(matrix = communities[[1L]], label = win$labels[1L]))
@@ -331,9 +333,15 @@ community_trajectory <- function(x, by = NULL, reference = NULL,
     return(list(matrix = .community_matrix(reference, "reference"), label = "external"))
   if (is.numeric(reference) && length(reference) == 1L) {
     i <- as.integer(reference)
-    if (i < 1L || i > length(communities)) stop("`reference` window index out of range.", call. = FALSE)
-    return(list(matrix = communities[[i]], label = win$labels[i]))
+    if (!is.na(i) && i >= 1L && i <= length(communities))
+      return(list(matrix = communities[[i]], label = win$labels[i]))
+    if (!as.character(reference) %in% win$labels)
+      stop(sprintf("`reference` %s is neither a window index (1-%d) nor a window label (%s).",
+                   format(reference), length(communities),
+                   paste(win$labels, collapse = ", ")), call. = FALSE)
   }
+  if (length(reference) != 1L)
+    stop("`reference` must be a single window label or index.", call. = FALSE)
   i <- match(as.character(reference), win$labels)
   if (is.na(i)) stop(sprintf("`reference` window '%s' not found.", reference), call. = FALSE)
   list(matrix = communities[[i]], label = win$labels[i])

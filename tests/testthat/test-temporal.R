@@ -115,3 +115,20 @@ test_that("by-breaks windowing bins the time axis", {
   expect_equal(nrow(tr$windows), 2L)
   expect_equal(sum(tr$windows$n_plots), nrow(x$P))
 })
+
+test_that("a numeric window label is accepted as the novelty reference", {
+  set.seed(1)
+  df <- data.frame(plot = rep(paste0("p", 1:90), each = 3),
+                   species = sample(paste0("s", 1:15), 270, replace = TRUE),
+                   decade = rep(c(1990, 2000, 2010), each = 90))
+  x <- suppressMessages(specvec(df, "plot", "species", time = "decade"))
+  emb <- species_embedding(x, "pmi", dim = 4L, min_occurrence = 1L)
+  run <- function(ref) suppressMessages(
+    community_trajectory(x, reference = ref, frame_embedding = emb, k = 3L))
+  by_label <- run("2000")
+  expect_identical(run(2000)$reference, "2000")
+  expect_equal(run(2000)$novelty, by_label$novelty)
+  expect_equal(run(2)$novelty, by_label$novelty)
+  expect_error(run(1995), "neither a window index")
+  expect_error(run(c(1990, 2000)), "single window label")
+})

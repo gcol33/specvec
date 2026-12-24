@@ -25,7 +25,8 @@ community_trajectory(
 \item{by}{Window definition (see \code{\link[=species_trajectory]{species_trajectory()}}).}
 
 \item{reference}{Reference window the novelty is measured against: \code{NULL}
-(default) uses the first window, a window label or index picks one, or a
+(default) uses the first window, a window label or index picks one (a
+number outside the index range is read as a label, e.g. \code{2000}), or a
 \code{specvec_community}/matrix supplies an external baseline.}
 
 \item{method, dim, min_occurrence, min_cooccurrence}{Frame embedding controls.}
