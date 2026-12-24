@@ -45,13 +45,20 @@ cover_from_scale <- function(x, scale = c("percent", "proportion", "braun_blanqu
   .get_cover_scale(scale)(x, mapping = mapping)
 }
 
+## Numeric reading of an abundance column. A factor is read through its labels:
+## as.numeric() on a factor returns the integer level codes, not the values.
+.as_cover_numeric <- function(x) {
+  if (is.factor(x)) x <- as.character(x)
+  suppressWarnings(as.numeric(x))
+}
+
 .scale_percent <- function(x, mapping = NULL) {
-  v <- suppressWarnings(as.numeric(x))
+  v <- .as_cover_numeric(x)
   pmin(pmax(v, 0), 100) / 100
 }
 
 .scale_proportion <- function(x, mapping = NULL) {
-  v <- suppressWarnings(as.numeric(x))
+  v <- .as_cover_numeric(x)
   pmin(pmax(v, 0), 1)
 }
 

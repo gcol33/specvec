@@ -60,22 +60,24 @@ specvec <- function(data, plot, species, abundance = NULL, time = NULL,
   pi_ <- match(pv, plots); si_ <- match(sv, species_ids)
   M <- length(plots); S <- length(species_ids)
 
-  pa <- unique(data.table::data.table(p = pi_, s = si_))
+  pairs <- data.table::data.table(p = pi_, s = si_)
+  n_dups <- pairs[, .N, by = c("p", "s")][, sum(N > 1L)]
+  if (duplicates == "error" && n_dups > 0L)
+    stop(sprintf("%d duplicated plot x species pairs; set `duplicates=` to aggregate.",
+                 n_dups), call. = FALSE)
+  pa <- unique(pairs)
   P <- Matrix::sparseMatrix(i = pa$p, j = pa$s, x = 1, dims = c(M, S),
                             dimnames = list(plots, species_ids))
 
-  COV <- NULL; n_dups <- 0L; has_ab <- !is.null(abundance)
+  COV <- NULL; has_ab <- !is.null(abundance)
   if (has_ab) {
     cov_raw <- cover_from_scale(dt[[abundance]], scale = cover_scale, mapping = cover_mapping)
     agg <- data.table::data.table(p = pi_, s = si_, cov = as.numeric(cov_raw))
-    n_dups <- agg[, .N, by = c("p", "s")][, sum(N > 1L)]
-    if (duplicates == "error" && n_dups > 0L)
-      stop(sprintf("%d duplicated plot x species pairs; set `duplicates=` to aggregate.",
-                   n_dups), call. = FALSE)
     cagg <- switch(
       duplicates,
       max   = agg[, list(cov = suppressWarnings(max(cov, na.rm = TRUE))), by = c("p", "s")],
-      sum   = agg[, list(cov = sum(cov, na.rm = TRUE)), by = c("p", "s")],
+      sum   = agg[, list(cov = if (all(is.na(cov))) NA_real_ else sum(cov, na.rm = TRUE)),
+                  by = c("p", "s")],
       first = agg[, list(cov = cov[1L]), by = c("p", "s")],
       error = agg[, list(cov = cov[1L]), by = c("p", "s")]
     )
