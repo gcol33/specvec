@@ -18,6 +18,19 @@ register_cover_scale <- function(name, fn) {
   invisible(NULL)
 }
 
+## Resolve a `scale` argument to the name of one registered scale. The registry
+## is the set of valid values, so a scale added by register_cover_scale() is
+## accepted wherever a built-in one is. An unambiguous abbreviation resolves to
+## the full name; anything else is returned as given for .get_cover_scale() to
+## reject with the list of available scales.
+.match_cover_scale <- function(scale, arg = "scale") {
+  if (!is.character(scale) || length(scale) != 1L || is.na(scale))
+    stop(sprintf("`%s` must be a single cover-scale name.", arg), call. = FALSE)
+  registered <- sort(ls(.specvec_scales))
+  hit <- pmatch(scale, registered)
+  if (is.na(hit)) scale else registered[hit]
+}
+
 .get_cover_scale <- function(name) {
   if (!exists(name, envir = .specvec_scales, inherits = FALSE))
     stop(sprintf("unknown cover scale '%s'; available: %s", name,
@@ -29,7 +42,9 @@ register_cover_scale <- function(name, fn) {
 #'
 #' @param x Abundance values: numeric percent, numeric proportion, or ordinal
 #'   cover-abundance codes.
-#' @param scale One of `"percent"`, `"proportion"`, `"braun_blanquet"`, or any
+#' @param scale Name of a registered cover scale: `"percent"` (default),
+#'   `"proportion"`, `"braun_blanquet"`, or one added with
+#'   [register_cover_scale()]. A name may be abbreviated when it identifies one
 #'   registered scale.
 #' @param mapping Optional named numeric vector overriding the default lookup
 #'   (used by ordinal scales such as Braun-Blanquet).
@@ -39,10 +54,8 @@ register_cover_scale <- function(name, fn) {
 #' @examples
 #' cover_from_scale(c(0, 50, 100), scale = "percent")
 #' cover_from_scale(c("r", "+", "2", "5"), scale = "braun_blanquet")
-cover_from_scale <- function(x, scale = c("percent", "proportion", "braun_blanquet"),
-                             mapping = NULL) {
-  if (length(scale) > 1L) scale <- match.arg(scale)
-  .get_cover_scale(scale)(x, mapping = mapping)
+cover_from_scale <- function(x, scale = "percent", mapping = NULL) {
+  .get_cover_scale(.match_cover_scale(scale))(x, mapping = mapping)
 }
 
 ## Numeric reading of an abundance column. A factor is read through its labels:

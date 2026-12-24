@@ -4,17 +4,15 @@
 \alias{cover_from_scale}
 \title{Convert an abundance column to cover-proportion}
 \usage{
-cover_from_scale(
-  x,
-  scale = c("percent", "proportion", "braun_blanquet"),
-  mapping = NULL
-)
+cover_from_scale(x, scale = "percent", mapping = NULL)
 }
 \arguments{
 \item{x}{Abundance values: numeric percent, numeric proportion, or ordinal
 cover-abundance codes.}
 
-\item{scale}{One of \code{"percent"}, \code{"proportion"}, \code{"braun_blanquet"}, or any
+\item{scale}{Name of a registered cover scale: \code{"percent"} (default),
+\code{"proportion"}, \code{"braun_blanquet"}, or one added with
+\code{\link[=register_cover_scale]{register_cover_scale()}}. A name may be abbreviated when it identifies one
 registered scale.}
 
 \item{mapping}{Optional named numeric vector overriding the default lookup

@@ -37,3 +37,23 @@ test_that("a missing cover is imputed under every duplicates rule", {
   expect_equal(as.matrix(specvec(dd, "plot", "species", "cover",
                                  duplicates = "sum")$COV)["p2", "A"], 0.7)
 })
+
+test_that("specvec() reads the abundance column on any registered cover scale", {
+  register_cover_scale("tenths_test", function(x, mapping = NULL)
+    pmin(pmax(suppressWarnings(as.numeric(x)), 0), 10) / 10)
+  on.exit(rm("tenths_test", envir = .specvec_scales), add = TRUE)
+  df <- data.frame(plot = c("p1", "p1", "p2"), species = c("A", "B", "A"),
+                   cover = c(3, 10, 5))
+  x <- specvec(df, "plot", "species", abundance = "cover", cover_scale = "tenths_test")
+  expect_identical(x$meta$cover_scale, "tenths_test")
+  expect_equal(unname(as.matrix(x$COV)), rbind(c(0.3, 1), c(0.5, 0)))
+
+  expect_identical(specvec(df, "plot", "species", "cover")$meta$cover_scale, "percent")
+  expect_identical(specvec(df, "plot", "species", "cover",
+                           cover_scale = "prop")$meta$cover_scale, "proportion")
+  expect_error(specvec(df, "plot", "species", "cover", cover_scale = "domin"),
+               "unknown cover scale 'domin'")
+  expect_error(cover_from_scale(1, scale = "domin"), "unknown cover scale 'domin'")
+  expect_error(specvec(df, "plot", "species", "cover", cover_scale = c("percent", "proportion")),
+               "single")
+})

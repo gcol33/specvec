@@ -13,8 +13,9 @@
 #'   stored for windowed embeddings and trajectories.
 #' @param labels Optional character vector of plot-level label column names
 #'   (carried for the benchmark; the core embedding never needs them).
-#' @param cover_scale How to read `abundance`: `"percent"` (default),
-#'   `"proportion"`, or `"braun_blanquet"`. See [cover_from_scale()].
+#' @param cover_scale How to read `abundance`: the name of a registered cover
+#'   scale, `"percent"` (default), `"proportion"`, `"braun_blanquet"`, or one
+#'   added with [register_cover_scale()]. See [cover_from_scale()].
 #' @param duplicates How to aggregate duplicated `plot x species` rows:
 #'   `"max"` (default), `"sum"`, `"first"`, or `"error"`.
 #' @param cover_mapping Optional named numeric vector overriding an ordinal
@@ -31,10 +32,11 @@
 #' specvec(df, plot = "plot", species = "species", abundance = "cover")
 specvec <- function(data, plot, species, abundance = NULL, time = NULL,
                     labels = NULL,
-                    cover_scale = c("percent", "proportion", "braun_blanquet"),
+                    cover_scale = "percent",
                     duplicates = c("max", "sum", "first", "error"),
                     cover_mapping = NULL) {
-  cover_scale <- match.arg(cover_scale)
+  cover_scale <- .match_cover_scale(cover_scale, arg = "cover_scale")
+  .get_cover_scale(cover_scale)
   duplicates  <- match.arg(duplicates)
   if (!is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
   cols <- names(data)

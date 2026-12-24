@@ -11,7 +11,7 @@ specvec(
   abundance = NULL,
   time = NULL,
   labels = NULL,
-  cover_scale = c("percent", "proportion", "braun_blanquet"),
+  cover_scale = "percent",
   duplicates = c("max", "sum", "first", "error"),
   cover_mapping = NULL
 )
@@ -31,8 +31,9 @@ stored for windowed embeddings and trajectories.}
 \item{labels}{Optional character vector of plot-level label column names
 (carried for the benchmark; the core embedding never needs them).}
 
-\item{cover_scale}{How to read \code{abundance}: \code{"percent"} (default),
-\code{"proportion"}, or \code{"braun_blanquet"}. See \code{\link[=cover_from_scale]{cover_from_scale()}}.}
+\item{cover_scale}{How to read \code{abundance}: the name of a registered cover
+scale, \code{"percent"} (default), \code{"proportion"}, \code{"braun_blanquet"}, or one
+added with \code{\link[=register_cover_scale]{register_cover_scale()}}. See \code{\link[=cover_from_scale]{cover_from_scale()}}.}
 
 \item{duplicates}{How to aggregate duplicated \verb{plot x species} rows:
 \code{"max"} (default), \code{"sum"}, \code{"first"}, or \code{"error"}.}
