@@ -10,6 +10,7 @@
 ## New features
 
 * `specvec(cover_scale = )` and `cover_from_scale(scale = )` accept any scale added with `register_cover_scale()`.
+* `specvec(zero_cover = )` sets what a record with cover 0 stands for: `"zero"` (default) keeps the species present without cover weight, `"missing"` fills it with the median cover like an `NA`. The number of such records is in `meta$n_zero_cover` and in the printed summary.
 * `community_embedding(embedding = )` and the `frame_embedding =` argument of the trajectory functions accept an embedding that covers more species than the data. Species without a record contribute nothing; this used to fail with a subscript error. An embedding that shares no species with the data is refused with an error naming both sets.
 * `community_trajectory(reference = )` accepts a numeric window label, such as `2000` for decade-coded time.
 

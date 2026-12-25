@@ -57,3 +57,42 @@ test_that("specvec() reads the abundance column on any registered cover scale", 
   expect_error(specvec(df, "plot", "species", "cover", cover_scale = c("percent", "proportion")),
                "single")
 })
+
+test_that("a cover-0 record is present and never stored as a cover", {
+  df <- data.frame(plot = c("p1", "p1", "p1", "p2", "p2"),
+                   species = c("A", "B", "C", "A", "B"),
+                   cover = c(40, 0, 20, 0, 0))
+  x <- specvec(df, "plot", "species", abundance = "cover")
+  expect_equal(length(x$P@x), 5L)
+  expect_equal(sort(x$COV@x), c(0.2, 0.4))
+  expect_identical(dim(x$COV), dim(x$P))
+  expect_equal(x$meta$n_zero_cover, 3L)
+  expect_output(print(x), "3 record\\(s\\) with cover 0, present without cover weight")
+
+  none <- specvec(transform(df, cover = 0), "plot", "species", abundance = "cover")
+  expect_equal(length(none$COV@x), 0L)
+  expect_equal(specvec(df, "plot", "species")$meta$n_zero_cover, 0L)
+})
+
+test_that("zero_cover = 'missing' fills a cover-0 record like an NA", {
+  df <- data.frame(plot = c("p1", "p1", "p1", "p2", "p2"),
+                   species = c("A", "B", "C", "A", "B"),
+                   cover = c(40, 0, 20, 0, 0))
+  miss <- transform(df, cover = ifelse(cover == 0, NA, cover))
+  for (rule in c("max", "sum", "first", "error")) {
+    x <- specvec(df, "plot", "species", abundance = "cover", duplicates = rule,
+                 zero_cover = "missing")
+    expect_equal(x$COV, specvec(miss, "plot", "species", abundance = "cover",
+                                duplicates = rule)$COV)
+    expect_equal(as.matrix(x$COV)["p2", c("A", "B")], c(A = 0.3, B = 0.3))
+  }
+  expect_output(print(x), "filled with the median cover")
+
+  ## a plot recorded without any cover estimate pools to the mean of its species
+  V <- rbind(A = c(1, 0), B = c(0, 1), C = c(1, 1))
+  emb <- structure(list(V = V, species = rownames(V), method = "pmi", dim = 2L,
+                        weighting = "ppmi", factorization = "eigen"),
+                   class = "specvec_embedding")
+  expect_equal(unname(community_embedding(x, embedding = emb, weights = "cover")$U["p2", ]),
+               c(0.5, 0.5))
+})

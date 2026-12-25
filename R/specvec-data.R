@@ -20,8 +20,13 @@
 #'   `"max"` (default), `"sum"`, `"first"`, or `"error"`.
 #' @param cover_mapping Optional named numeric vector overriding an ordinal
 #'   cover-scale lookup.
-#' @return A `specvec_data` object: sparse `P` (presence), `COV` (cover or
-#'   `NULL`), sorted `species`/`plots` id maps, optional `time`/`labels`, `meta`.
+#' @param zero_cover What a record with cover 0 stands for. The species counts
+#'   as present in `P` either way. `"zero"` (default): it holds no cover, so
+#'   every cover-weighted step gives it no weight. `"missing"`: its cover was not
+#'   estimated, so it is filled with the median cover like an `NA`. Use
+#'   `"missing"` for archives that store presence-only records with cover 0.
+#' @return A `specvec_data` object: sparse `P` (presence), `COV` (positive covers,
+#'   or `NULL` without `abundance`), sorted `species`/`plots` id maps, optional `time`/`labels`, `meta`.
 #' @export
 #' @examples
 #' df <- data.frame(
@@ -34,10 +39,12 @@ specvec <- function(data, plot, species, abundance = NULL, time = NULL,
                     labels = NULL,
                     cover_scale = "percent",
                     duplicates = c("max", "sum", "first", "error"),
-                    cover_mapping = NULL) {
+                    cover_mapping = NULL,
+                    zero_cover = c("zero", "missing")) {
   cover_scale <- .match_cover_scale(cover_scale, arg = "cover_scale")
   .get_cover_scale(cover_scale)
   duplicates  <- match.arg(duplicates)
+  zero_cover  <- match.arg(zero_cover)
   if (!is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
   cols <- names(data)
   need <- function(nm, role) {
@@ -71,10 +78,12 @@ specvec <- function(data, plot, species, abundance = NULL, time = NULL,
   P <- Matrix::sparseMatrix(i = pa$p, j = pa$s, x = 1, dims = c(M, S),
                             dimnames = list(plots, species_ids))
 
-  COV <- NULL; has_ab <- !is.null(abundance)
+  COV <- NULL; has_ab <- !is.null(abundance); n_zero <- 0L
   if (has_ab) {
     cov_raw <- cover_from_scale(dt[[abundance]], scale = cover_scale, mapping = cover_mapping)
     agg <- data.table::data.table(p = pi_, s = si_, cov = as.numeric(cov_raw))
+    n_zero <- sum(agg$cov == 0, na.rm = TRUE)
+    if (zero_cover == "missing") agg[cov == 0, cov := NA_real_]
     agg[, obs := !is.na(cov)]
     cagg <- switch(
       duplicates,
@@ -90,6 +99,9 @@ specvec <- function(data, plot, species, abundance = NULL, time = NULL,
     if (!is.finite(mc)) mc <- 0.01
     cagg[is.na(cov), cov := mc]
     cagg[, cov := pmin(pmax(cov, 0), 1)]
+    ## COV stores positive covers only, so a pair without cover is off the pattern
+    ## for every weighting and pooling step that reads it.
+    cagg <- cagg[cov > 0]
     COV <- Matrix::sparseMatrix(i = cagg$p, j = cagg$s, x = cagg$cov, dims = c(M, S),
                                 dimnames = list(plots, species_ids))
   }
@@ -111,6 +123,7 @@ specvec <- function(data, plot, species, abundance = NULL, time = NULL,
     P = P, COV = COV, species = species_ids, plots = plots,
     time = time_vec, labels = label_df,
     meta = list(duplicates = duplicates, cover_scale = cover_scale,
-                n_obs = length(pv), n_duplicates = n_dups, has_abundance = has_ab)
+                zero_cover = zero_cover, n_obs = length(pv), n_duplicates = n_dups,
+                n_zero_cover = n_zero, has_abundance = has_ab)
   ), class = "specvec_data")
 }

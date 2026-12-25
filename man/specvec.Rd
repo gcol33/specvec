@@ -13,7 +13,8 @@ specvec(
   labels = NULL,
   cover_scale = "percent",
   duplicates = c("max", "sum", "first", "error"),
-  cover_mapping = NULL
+  cover_mapping = NULL,
+  zero_cover = c("zero", "missing")
 )
 }
 \arguments{
@@ -40,10 +41,16 @@ added with \code{\link[=register_cover_scale]{register_cover_scale()}}. See \cod
 
 \item{cover_mapping}{Optional named numeric vector overriding an ordinal
 cover-scale lookup.}
+
+\item{zero_cover}{What a record with cover 0 stands for. The species counts
+as present in \code{P} either way. \code{"zero"} (default): it holds no cover, so
+every cover-weighted step gives it no weight. \code{"missing"}: its cover was not
+estimated, so it is filled with the median cover like an \code{NA}. Use
+\code{"missing"} for archives that store presence-only records with cover 0.}
 }
 \value{
-A \code{specvec_data} object: sparse \code{P} (presence), \code{COV} (cover or
-\code{NULL}), sorted \code{species}/\code{plots} id maps, optional \code{time}/\code{labels}, \code{meta}.
+A \code{specvec_data} object: sparse \code{P} (presence), \code{COV} (positive covers,
+or \code{NULL} without \code{abundance}), sorted \code{species}/\code{plots} id maps, optional \code{time}/\code{labels}, \code{meta}.
 }
 \description{
 Turn a long \verb{plot, species (, abundance)} table into the sparse matrices the

@@ -10,6 +10,10 @@ print.specvec_data <- function(x, ...) {
               x$meta$cover_scale, x$meta$duplicates))
   if (x$meta$n_duplicates > 0L)
     cat(sprintf("  aggregated %d duplicated plot x species pairs\n", x$meta$n_duplicates))
+  if (x$meta$n_zero_cover > 0L)
+    cat(sprintf("  %d record(s) with cover 0, %s\n", x$meta$n_zero_cover,
+                if (x$meta$zero_cover == "missing") "filled with the median cover"
+                else "present without cover weight"))
   if (!is.null(x$time)) {
     tv <- x$time[!is.na(x$time)]
     nd <- length(unique(tv))

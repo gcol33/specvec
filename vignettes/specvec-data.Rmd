@@ -306,6 +306,22 @@ clamped to `[0, 1]`, so `COV` has no holes for the engine to trip on. The median
 is a neutral stand-in that does not pull the cover distribution toward an extreme,
 and the warning still fires, so an imputed value is visible rather than silent.
 
+A record with cover 0 can mean two things, and `zero_cover` says which. Under the
+default `"zero"` the species is present and holds no cover, so it counts for the
+presence-based methods and gets no weight in the cover-based ones. Some archives
+write 0 where a species was noted as present and its cover was never estimated;
+in EVA these records carry the cover code `x` and often fill a whole plot. Under
+the default such a plot has no cover to pool and lands at the origin. With
+`zero_cover = "missing"` its records are filled with the median cover like any
+other missing value, and the plot is placed at the mean of its species.
+
+```{r valid-zero-cover}
+z <- data.frame(plot = c("p1", "p1", "p2", "p2"), species = c("A", "B", "A", "C"),
+                cover = c(40, 20, 0, 0))
+specvec(z, "plot", "species", abundance = "cover")$COV
+specvec(z, "plot", "species", abundance = "cover", zero_cover = "missing")$COV
+```
+
 ## On your own data
 
 A continental table such as the European Vegetation Archive (EVA) maps straight

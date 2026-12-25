@@ -75,33 +75,16 @@ test_that("clr is a registered method usable through the standard verbs", {
   expect_equal(nrow(comm$U), length(x$plots))
 })
 
-test_that("a cover-0 record is off the composition's support, like an absence", {
-  set.seed(4)
-  M <- 60L; S <- 6L
-  COVm <- matrix(runif(M * S, 1, 100), M, S)
-  COVm[sample(M * S, 120L)] <- 0
-  zero <- cbind(i = c(3L, 17L, 40L), j = c(2L, 2L, 5L))
-  COVm[zero] <- 0
-  species <- paste0("s", seq_len(S))
-
-  absent <- Matrix::Matrix(COVm, sparse = TRUE)
-  nz <- which(COVm > 0, arr.ind = TRUE)
-  recorded <- Matrix::sparseMatrix(i = c(nz[, 1L], zero[, "i"]), j = c(nz[, 2L], zero[, "j"]),
-                                   x = c(COVm[nz], 0, 0, 0), dims = c(M, S))
-  expect_identical(length(recorded@x), length(absent@x) + 3L)   # zeros are stored
-
-  expect_equal(.clr_covariance(recorded, species), .clr_covariance(absent, species))
-})
-
 test_that("clr estimates a pair from its other plots when one record has cover 0", {
   df <- sim_communities(M = 300L, S = 25L, seed = 6L, abundance = TRUE)
-  x <- specvec(df, "plot", "species", abundance = "cover")
-  x0 <- x
-  hit <- which(x0$COV@x > 0)[seq(1L, by = 37L, length.out = 20L)]
-  x0$COV@x[hit] <- 0
-  xd <- x0
-  xd$COV <- Matrix::drop0(x0$COV)
-  e0 <- species_embedding(x0, method = "clr", dim = 6L, min_occurrence = 2L)
-  ed <- species_embedding(xd, method = "clr", dim = 6L, min_occurrence = 2L)
+  hit <- seq(1L, by = 37L, length.out = 20L)
+  zeroed <- df
+  zeroed$cover[hit] <- 0
+  x0 <- specvec(zeroed, "plot", "species", abundance = "cover")
+  xd <- specvec(df[-hit, ], "plot", "species", abundance = "cover")
+  expect_identical(x0$plots, xd$plots)
+  expect_equal(.clr_covariance(x0$COV, x0$species), .clr_covariance(xd$COV, xd$species))
+  e0 <- species_embedding(x0, method = "clr", dim = 6L, min_occurrence = 1L)
+  ed <- species_embedding(xd, method = "clr", dim = 6L, min_occurrence = 1L)
   expect_equal(e0$V, ed$V)
 })
